@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { landingNavItems } from "@/data/landing/home";
+import { IndigoWordmark } from "./indigo-mark";
 import { LandingThemeToggle } from "./theme-toggle";
 
 function NavAnchor({
@@ -46,11 +47,8 @@ export function LandingHeader() {
     <header className="il-header sticky top-0 z-40">
       <div className="il-shell">
         <div className="flex items-center justify-between gap-3 px-3 py-3 md:px-5">
-          <Link href="/" className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center rounded-md bg-[var(--il-ink)] text-[11px] font-semibold text-[var(--il-bg)]">
-              In
-            </span>
-            <span className="text-sm font-semibold tracking-tight">Indigo</span>
+          <Link href="/" aria-label="Indigo home">
+            <IndigoWordmark />
           </Link>
 
           <nav className="hidden items-center gap-6 lg:flex" aria-label="Primary">
@@ -68,6 +66,7 @@ export function LandingHeader() {
             </a>
             <a href="/signup" className="il-btn il-btn-primary min-h-9 px-3 text-sm">
               Start store
+              <ArrowUpRight className="size-3.5" />
             </a>
           </div>
 

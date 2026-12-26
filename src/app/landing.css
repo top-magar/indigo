@@ -1,18 +1,18 @@
 .indigo-landing {
-  --il-bg: #f3f3f0;
-  --il-bg-elevated: #fafaf8;
-  --il-ink: #111111;
+  --il-bg: #f8f8f6;
+  --il-bg-elevated: #ffffff;
+  --il-ink: #0a0a0e;
   --il-body: #3d3d3a;
   --il-muted: #5c5c57;
-  --il-line: rgba(17, 17, 17, 0.12);
-  --il-line-strong: rgba(17, 17, 17, 0.22);
-  --il-indigo: #4338ca;
-  --il-indigo-soft: rgba(67, 56, 202, 0.1);
-  --il-product: #fafaf8;
-  --il-product-ink: #111111;
+  --il-line: rgba(10, 10, 14, 0.1);
+  --il-line-strong: rgba(10, 10, 14, 0.18);
+  --il-indigo: #4f46e5;
+  --il-indigo-soft: rgba(79, 70, 229, 0.1);
+  --il-product: #ffffff;
+  --il-product-ink: #0a0a0e;
   --il-product-muted: #5c5c57;
-  --il-product-line: rgba(17, 17, 17, 0.12);
-  --il-product-chip: #efefeB;
+  --il-product-line: rgba(10, 10, 14, 0.1);
+  --il-product-chip: #f3f3f0;
   color: var(--il-ink);
   background: var(--il-bg);
   min-height: 100vh;
@@ -20,20 +20,20 @@
 }
 
 .dark .indigo-landing {
-  --il-bg: #0b0b0b;
-  --il-bg-elevated: #121212;
-  --il-ink: #f4f4f1;
+  --il-bg: #0a0a0e;
+  --il-bg-elevated: #12131a;
+  --il-ink: #f7f7f5;
   --il-body: #c8c8c2;
   --il-muted: #a3a39c;
-  --il-line: rgba(244, 244, 241, 0.12);
-  --il-line-strong: rgba(244, 244, 241, 0.22);
-  --il-indigo: #818cf8;
-  --il-indigo-soft: rgba(129, 140, 248, 0.14);
-  --il-product: #121212;
-  --il-product-ink: #f4f4f1;
+  --il-line: rgba(247, 247, 245, 0.1);
+  --il-line-strong: rgba(247, 247, 245, 0.2);
+  --il-indigo: #6366f1;
+  --il-indigo-soft: rgba(99, 102, 241, 0.16);
+  --il-product: #12131a;
+  --il-product-ink: #f7f7f5;
   --il-product-muted: #a3a39c;
-  --il-product-line: rgba(244, 244, 241, 0.12);
-  --il-product-chip: #1a1a1a;
+  --il-product-line: rgba(247, 247, 245, 0.1);
+  --il-product-chip: #1a1b22;
 }
 
 .indigo-landing .il-shell {
@@ -88,7 +88,7 @@
 }
 
 .indigo-landing .il-display {
-  font-size: clamp(2.35rem, 6vw, 4.5rem);
+  font-size: clamp(2.35rem, 5.4vw, 4.15rem);
   line-height: 0.96;
   letter-spacing: -0.055em;
   font-weight: 600;
@@ -115,10 +115,60 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0 1.1rem;
+  gap: 0.4rem;
   border-radius: 0.5rem;
   font-size: 0.9rem;
   font-weight: 550;
   text-decoration: none;
+}
+
+.indigo-landing .il-btn-indigo {
+  background: var(--il-indigo);
+  color: #ffffff;
+}
+
+.indigo-landing .il-btn-indigo:hover {
+  opacity: 0.92;
+}
+
+.indigo-landing .il-mark {
+  display: inline-flex;
+  width: 1.75rem;
+  height: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.5rem;
+  background: #0a0a0e;
+  color: #ffffff;
+}
+
+.indigo-landing .il-mark-sm {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 0.4rem;
+}
+
+.dark .indigo-landing .il-mark {
+  background: transparent;
+  color: #ffffff;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.45));
+}
+
+.dark .indigo-landing .il-mark-sm {
+  filter: none;
+}
+
+.indigo-landing .il-editor-band {
+  border-radius: 1rem;
+  background: #0b0c10;
+  padding: 1.5rem;
+  color: #ffffff;
+}
+
+.dark .indigo-landing .il-editor-band {
+  border: 1px solid rgba(247, 247, 245, 0.12);
+  background: #101118;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
 }
 
 .indigo-landing .il-btn-primary {
@@ -143,7 +193,7 @@
 .indigo-landing .il-product,
 .indigo-landing .il-storefront {
   border: 1px solid var(--il-product-line);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   background: var(--il-product);
   color: var(--il-product-ink);
 }
@@ -160,7 +210,7 @@
 }
 
 .indigo-landing .il-photo {
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background: var(--il-product-chip);
 }
 
@@ -171,7 +221,7 @@
 .indigo-landing .il-product-card {
   overflow: hidden;
   border: 1px solid var(--il-product-line);
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   background: var(--il-bg-elevated);
 }
 
@@ -223,15 +273,15 @@
 
 .indigo-landing .il-float-card {
   border: 1px solid var(--il-product-line);
-  border-radius: 0.75rem;
+  border-radius: 0.875rem;
   background: var(--il-product);
   color: var(--il-product-ink);
   padding: 0.9rem 1rem;
 }
 
 .indigo-landing .il-hero .il-section {
-  padding-top: 3rem;
-  padding-bottom: 4.5rem;
+  padding-top: 2.75rem;
+  padding-bottom: 2.75rem;
 }
 
 .indigo-landing .il-hero-stage {
@@ -244,7 +294,7 @@
   z-index: 0;
   width: 78%;
   height: 72%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--il-indigo) 22%, transparent), transparent 68%);
+  background: radial-gradient(ellipse at 62% 42%, color-mix(in srgb, #7c6cf0 46%, transparent), transparent 64%);
   pointer-events: none;
 }
 
@@ -423,11 +473,15 @@
 
 @media (min-width: 1024px) {
   .indigo-landing .il-hero-stage {
-    padding: 1.25rem 0 6.25rem;
+    padding: 1.25rem 0.5rem 6.25rem;
   }
 
   .indigo-landing .il-hero-stage .il-storefront {
-    margin-inline: 1.75rem;
+    margin-inline: 1.25rem 2.25rem;
+  }
+
+  .indigo-landing .il-editor-band {
+    padding: 2rem;
   }
 }
 

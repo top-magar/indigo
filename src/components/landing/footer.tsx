@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { landingFooterColumns } from "@/data/landing/home";
+import { IndigoWordmark } from "./indigo-mark";
 import { LandingThemeToggle } from "./theme-toggle";
 
 export function LandingFooter() {
@@ -11,8 +12,8 @@ export function LandingFooter() {
       <div className="il-shell il-section">
         <div className="grid gap-10 md:grid-cols-[1.2fr_2fr]">
           <div>
-            <Link href="/" className="text-lg font-semibold tracking-tight">
-              Indigo
+            <Link href="/" aria-label="Indigo home">
+              <IndigoWordmark />
             </Link>
             <p className="il-copy mt-3 max-w-sm text-sm">
               A commerce platform for Nepali shop owners: visual storefronts, live catalogs, and local payments.

@@ -4,7 +4,7 @@ import { CtaSection } from "./cta-section";
 import { EditorSection } from "./editor-section";
 import { FaqSection } from "./faq-section";
 import { LandingHero } from "./hero";
-import { MetricsBar } from "./metrics-bar";
+import { PaymentTrustStrip } from "./payment-trust-strip";
 import { PaymentsSection } from "./payments-section";
 import { MarketingShell } from "./shell";
 import { ShowcaseSection } from "./showcase-section";
@@ -14,10 +14,10 @@ export function LandingPage() {
   return (
     <MarketingShell>
       <LandingHero />
-      <MetricsBar />
+      <PaymentTrustStrip />
       <EditorSection />
-      <CatalogSection />
       <PaymentsSection />
+      <CatalogSection />
       <ShowcaseSection />
       <WorkflowSection />
       <FaqSection items={landingFaqs} />

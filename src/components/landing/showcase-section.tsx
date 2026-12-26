@@ -11,7 +11,7 @@ const shops = [
         shop="Kathmandu Craft"
         city="Kathmandu"
         headline="Made in the valley"
-        banner="/landing/storefront-hero.jpg"
+        banner="/images/landing/storefront-hero.jpg"
         products={kathmanduProducts}
       />
     ),
@@ -24,7 +24,7 @@ const shops = [
         shop="Pokhara Threads"
         city="Pokhara"
         headline="Clothes for lake-city weather"
-        banner="/landing/product-dhaka-scarf.jpg"
+        banner="/images/landing/product-dhaka-scarf.jpg"
         products={pokharaProducts}
       />
     ),
@@ -37,7 +37,7 @@ const shops = [
         shop="Lalitpur Pantry"
         city="Lalitpur"
         headline="Tea, spices, and festival boxes"
-        banner="/landing/product-gift-hamper.jpg"
+        banner="/images/landing/product-gift-hamper.jpg"
         products={lalitpurProducts}
       />
     ),

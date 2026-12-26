@@ -33,7 +33,7 @@ export default function PricingPage() {
           {pricingPlans.map((plan) => {
             const featured = "featured" in plan && plan.featured;
             return (
-              <article key={plan.id} className={`il-reveal il-plan ${featured ? "il-plan-featured" : ""}`}>
+              <article key={plan.id} className={`il-reveal il-plan rounded-xl ${featured ? "il-plan-featured" : ""}`}>
                 <div className="flex items-center justify-between gap-3">
                   <p className="il-kicker">{plan.name}</p>
                   {featured ? <span className="il-badge">Most shops</span> : null}

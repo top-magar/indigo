@@ -1,19 +1,16 @@
-import { LandingBand } from "./band";
-import { EditorStudio } from "./previews";
+import { EditorShowcase } from "./editor-showcase";
 
 export function EditorSection() {
   return (
-    <LandingBand id="editor">
-      <div className="il-reveal max-w-2xl">
-        <p className="il-kicker">01 / Editor</p>
-        <h2 className="il-heading mt-4">Design the shop your customers will browse.</h2>
-        <p className="il-copy mt-4">
-          Switch sections, try Ivory, Indigo, or Night, and preview phone or desktop before anyone else sees the page. This is a shop tool, not a coding surface.
-        </p>
+    <section id="editor" className="il-band scroll-mt-20">
+      <span className="il-band-line" aria-hidden />
+      <span className="il-plus il-plus-tl" aria-hidden />
+      <span className="il-plus il-plus-tr" aria-hidden />
+      <div className="il-shell il-section">
+        <div className="il-editor-band il-reveal">
+          <EditorShowcase />
+        </div>
       </div>
-      <div className="il-reveal mt-10">
-        <EditorStudio />
-      </div>
-    </LandingBand>
+    </section>
   );
 }

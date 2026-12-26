@@ -1,25 +1,25 @@
+import { ArrowRight } from "lucide-react";
 import { HeroStage } from "./hero-stage";
 
 export function LandingHero() {
   return (
     <section className="il-band il-hero">
       <div className="il-shell il-section">
-        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.02fr_0.98fr]">
           <div className="il-hero-copy flex flex-col gap-5">
-            <p className="il-kicker">00 / Nepal commerce</p>
-            <h1 className="il-display">Open a store your customers can actually buy from.</h1>
+            <h1 className="il-display max-w-[11.5ch]">Open a store your customers love buying from.</h1>
             <p className="il-copy max-w-xl">
-              Design a Kathmandu Craft storefront, keep the catalog live, and take eSewa, Khalti, FonePay, cash on delivery, or Stripe — without writing code.
+              Beautiful visual storefronts for Nepal. Built for discovery, designed for conversion. Accept local payments with eSewa, Khalti, FonePay, cash on delivery, and more.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row">
               <a href="/signup" className="il-btn il-btn-primary">
                 Start your store
+                <ArrowRight className="size-4" />
               </a>
               <a href="/features" className="il-btn il-btn-ghost">
-                See the product
+                Explore features
               </a>
             </div>
-            <p className="text-sm text-[var(--il-muted)]">Starter is free. Growth unlocks wallets, cards, and a custom domain.</p>
           </div>
           <div className="il-hero-preview">
             <HeroStage />

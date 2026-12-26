@@ -98,7 +98,7 @@ export function PaymentSwitcher() {
               </p>
               <div className="mt-4 flex items-center gap-3">
                 <ProductPhoto
-                  src="/landing/product-pashmina.jpg"
+                  src="/images/landing/product-pashmina.jpg"
                   alt="Pashmina wrap"
                   className="size-14"
                   sizes="56px"
@@ -117,7 +117,7 @@ export function PaymentSwitcher() {
               <p className="il-product-muted font-mono text-[11px] tracking-[0.16em] uppercase">Order summary</p>
               <div className="mt-4 flex items-center gap-3">
                 <ProductPhoto
-                  src="/landing/product-pashmina.jpg"
+                  src="/images/landing/product-pashmina.jpg"
                   alt="Pashmina wrap"
                   className="size-14"
                   sizes="56px"
@@ -309,7 +309,7 @@ export function EditorStudio() {
             {active === "hero" ? (
               <div className="relative mx-3 overflow-hidden rounded-lg">
                 <ProductPhoto
-                  src="/landing/storefront-hero.jpg"
+                  src="/images/landing/storefront-hero.jpg"
                   alt="Kathmandu Craft editorial storefront banner"
                   className="aspect-[16/9]"
                   sizes="(max-width: 768px) 100vw, 640px"
