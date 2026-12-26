@@ -1,76 +1,255 @@
 .indigo-landing {
-  --il-bg: #07070b;
-  --il-bg-elevated: #101016;
-  --il-panel: #14141c;
-  --il-fg: #f5f5f7;
-  --il-muted: #c8c8d2;
-  --il-eyebrow: #dddde6;
-  --il-border: rgba(255, 255, 255, 0.12);
-  --il-accent: #6366f1;
-  --il-accent-soft: rgba(99, 102, 241, 0.18);
-  color: var(--il-fg);
+  --il-bg: #f3f3f0;
+  --il-bg-elevated: #fafaf8;
+  --il-ink: #111111;
+  --il-body: #3d3d3a;
+  --il-muted: #5c5c57;
+  --il-line: rgba(17, 17, 17, 0.12);
+  --il-line-strong: rgba(17, 17, 17, 0.22);
+  --il-indigo: #4338ca;
+  --il-indigo-soft: rgba(67, 56, 202, 0.1);
+  --il-product: #fafaf8;
+  --il-product-ink: #111111;
+  --il-product-muted: #5c5c57;
+  --il-product-line: rgba(17, 17, 17, 0.12);
+  --il-product-chip: #efefeB;
+  color: var(--il-ink);
   background: var(--il-bg);
   min-height: 100vh;
   overflow-x: clip;
 }
 
-.indigo-landing .il-container {
-  width: min(1120px, calc(100% - 2rem));
-  margin-inline: auto;
+.dark .indigo-landing {
+  --il-bg: #0b0b0b;
+  --il-bg-elevated: #121212;
+  --il-ink: #f4f4f1;
+  --il-body: #c8c8c2;
+  --il-muted: #a3a39c;
+  --il-line: rgba(244, 244, 241, 0.12);
+  --il-line-strong: rgba(244, 244, 241, 0.22);
+  --il-indigo: #818cf8;
+  --il-indigo-soft: rgba(129, 140, 248, 0.14);
+  --il-product: #121212;
+  --il-product-ink: #f4f4f1;
+  --il-product-muted: #a3a39c;
+  --il-product-line: rgba(244, 244, 241, 0.12);
+  --il-product-chip: #1a1a1a;
 }
 
-.indigo-landing .il-eyebrow {
+.indigo-landing .il-shell {
+  width: min(1180px, calc(100% - 1.25rem));
+  margin-inline: auto;
+  border-inline: 1px solid var(--il-line);
+  background: var(--il-bg);
+}
+
+.indigo-landing .il-band {
+  position: relative;
+  border-top: 1px solid var(--il-line);
+  scroll-margin-top: 4.75rem;
+}
+
+.indigo-landing .il-band-line {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--il-line-strong);
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.indigo-landing .il-plus {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--il-line-strong);
+  background: var(--il-bg);
+  z-index: 2;
+}
+
+.indigo-landing .il-plus-tl { top: -4px; left: -4px; }
+.indigo-landing .il-plus-tr { top: -4px; right: -4px; }
+
+.indigo-landing .il-section {
+  padding: 5.25rem 1.5rem;
+}
+
+.indigo-landing .il-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  border: 1px solid var(--il-border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--il-eyebrow);
-  border-radius: 999px;
-  padding: 0.35rem 0.8rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
+  gap: 0.7rem;
+  font-family: var(--font-indigo-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-}
-
-.indigo-landing .il-muted {
   color: var(--il-muted);
 }
 
-.indigo-landing .bg-white,
-.indigo-landing a.bg-white {
-  color: #111111;
-}
-
-.indigo-landing .il-section {
-  padding: 5.5rem 0;
-  scroll-margin-top: 5.5rem;
+.indigo-landing .il-display {
+  font-size: clamp(2.35rem, 6vw, 4.5rem);
+  line-height: 0.96;
+  letter-spacing: -0.055em;
+  font-weight: 600;
+  color: var(--il-ink);
 }
 
 .indigo-landing .il-heading {
-  font-size: clamp(1.8rem, 4vw, 3rem);
-  line-height: 1.1;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.75rem, 3.4vw, 2.85rem);
+  line-height: 1.06;
+  letter-spacing: -0.045em;
   font-weight: 600;
+  color: var(--il-ink);
 }
 
-.indigo-landing .il-preview {
-  border: 1px solid var(--il-border);
-  background: #0c0c12;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+.indigo-landing .il-copy {
+  color: var(--il-body);
+  font-size: 1.02rem;
+  line-height: 1.7;
 }
 
-.indigo-landing .il-storefront {
-  background: #111118;
-  color: #f4f4f5;
-  min-height: 100%;
+.indigo-landing .il-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  font-size: 0.9rem;
+  font-weight: 550;
+  text-decoration: none;
 }
 
-@media (max-width: 640px) {
+.indigo-landing .il-btn-primary {
+  background: var(--il-ink);
+  color: var(--il-bg);
+}
+
+.indigo-landing .il-btn-primary:hover {
+  opacity: 0.9;
+}
+
+.indigo-landing .il-btn-ghost {
+  border: 1px solid var(--il-line-strong);
+  color: var(--il-ink);
+  background: transparent;
+}
+
+.indigo-landing .il-btn-ghost:hover {
+  background: var(--il-bg-elevated);
+}
+
+.indigo-landing .il-product {
+  border: 1px solid var(--il-product-line);
+  background: var(--il-product);
+  color: var(--il-product-ink);
+}
+
+.indigo-landing .il-product-bar,
+.indigo-landing .il-hairline {
+  border-color: var(--il-product-line);
+}
+
+.indigo-landing .il-product-muted {
+  color: var(--il-product-muted);
+}
+
+.indigo-landing .il-chip {
+  background: var(--il-product-chip);
+}
+
+.indigo-landing .il-hairline-grid {
+  display: grid;
+  border-top: 1px solid var(--il-line);
+  border-left: 1px solid var(--il-line);
+}
+
+.indigo-landing .il-hairline-grid > * {
+  border-right: 1px solid var(--il-line);
+  border-bottom: 1px solid var(--il-line);
+}
+
+.indigo-landing .il-header {
+  border-bottom: 1px solid var(--il-line);
+  background: color-mix(in srgb, var(--il-bg) 92%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.indigo-landing a:focus-visible,
+.indigo-landing button:focus-visible {
+  outline: 2px solid var(--il-indigo);
+  outline-offset: 2px;
+}
+
+.indigo-landing .il-logo-swap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.indigo-landing .il-logo {
+  display: block;
+  width: auto;
+  height: 28px;
+  max-width: 112px;
+  object-fit: contain;
+  object-position: center;
+}
+
+.indigo-landing .il-logo-dark {
+  display: none;
+}
+
+.dark .indigo-landing .il-logo-light {
+  display: none;
+}
+
+.dark .indigo-landing .il-logo-dark {
+  display: block;
+}
+
+.indigo-landing .il-stripe-logo {
+  height: 26px;
+  max-width: 84px;
+}
+
+.dark .indigo-landing .il-stripe-logo {
+  filter: brightness(0) invert(1);
+}
+
+.indigo-landing .il-khalti-plate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.indigo-landing .il-khalti-logo {
+  height: 36px;
+  max-width: 120px;
+}
+
+.dark .indigo-landing .il-khalti-plate {
+  background: #f4f4f1;
+  padding: 4px 8px;
+}
+
+@media (max-width: 768px) {
   .indigo-landing .il-section {
-    padding: 3.5rem 0;
+    padding: 3.4rem 1rem;
+  }
+
+  .indigo-landing .il-shell {
+    width: calc(100% - 0.75rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indigo-landing .il-band-line,
+  .indigo-landing .il-reveal {
+    transform: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
   }
 }

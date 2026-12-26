@@ -1,214 +1,284 @@
+"use client";
+
+import { useMemo, useState } from "react";
 import { cn } from "@/shared/utils";
+import { PaymentLogo } from "./payment-logos";
 
-function WindowChrome({
-  url,
-  saved = true,
-}: {
-  url: string;
-  saved?: boolean;
-}) {
+const payments = [
+  {
+    id: "esewa",
+    name: "eSewa",
+    hint: "Wallet",
+    action: "Pay with eSewa",
+    note: "The customer confirms in eSewa, then the order is marked paid.",
+  },
+  {
+    id: "khalti",
+    name: "Khalti",
+    hint: "Wallet",
+    action: "Pay with Khalti",
+    note: "Khalti opens with the NPR total already filled in.",
+  },
+  {
+    id: "fonepay",
+    name: "FonePay",
+    hint: "QR / bank",
+    action: "Show FonePay QR",
+    note: "A FonePay QR is generated for the exact order amount.",
+  },
+  {
+    id: "cod",
+    name: "Cash on delivery",
+    hint: "Pay at door",
+    action: "Place COD order",
+    note: "The order is confirmed now. Payment is collected on delivery.",
+  },
+  {
+    id: "stripe",
+    name: "Stripe",
+    hint: "Cards",
+    action: "Pay by card",
+    note: "International cards settle through Stripe when the shop enables it.",
+  },
+] as const;
+
+export function PaymentSwitcher() {
+  const [method, setMethod] = useState<(typeof payments)[number]["id"]>("esewa");
+  const active = payments.find((item) => item.id === method) ?? payments[0];
+
   return (
-    <div className="flex items-center justify-between border-b border-white/10 px-3 py-2 text-[11px] text-zinc-300">
-      <div className="flex items-center gap-1.5" aria-hidden>
-        <span className="size-2 rounded-full bg-zinc-600" />
-        <span className="size-2 rounded-full bg-zinc-600" />
-        <span className="size-2 rounded-full bg-zinc-600" />
+    <div className="il-product overflow-hidden">
+      <div className="il-product-bar flex items-center justify-between border-b px-4 py-3 text-xs">
+        <span className="font-mono tracking-[0.14em] uppercase">Checkout · NPR</span>
+        <span className="il-product-muted">kathmanducraft.indigo.np</span>
       </div>
-      <span className="truncate px-2">{url}</span>
-      <span className={cn("font-medium", saved ? "text-emerald-300" : "text-amber-300")}>
-        {saved ? "Saved" : "Draft"}
-      </span>
-    </div>
-  );
-}
-
-export function EditorPreview() {
-  return (
-    <div className="il-preview">
-      <WindowChrome url="yourstore.indigo.com.np/editor" />
-      <div className="grid min-h-[280px] grid-cols-1 md:grid-cols-[140px_1fr_150px]">
-        <aside className="hidden border-r border-white/10 p-3 md:block">
-          <p className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-zinc-400 uppercase">
-            Sections
-          </p>
-          <ul className="flex flex-col gap-1.5 text-xs text-zinc-200">
-            {["Hero", "Product grid", "Testimonials", "Checkout strip"].map((item, index) => (
-              <li
-                key={item}
+      <div className="grid lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="il-product-bar border-b p-4 lg:border-r lg:border-b-0">
+          <p className="text-sm font-medium">Choose how the customer pays</p>
+          <div className="mt-4 grid grid-cols-2 gap-2 md:grid-cols-3">
+            {payments.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setMethod(item.id)}
                 className={cn(
-                  "rounded-md px-2 py-1.5",
-                  index === 0 ? "bg-indigo-500/20 text-white" : "bg-white/5",
+                  "min-h-[4.5rem] border px-3 py-2 text-left",
+                  method === item.id
+                    ? "border-[var(--il-indigo)] bg-[var(--il-indigo-soft)]"
+                    : "il-product-bar il-chip",
                 )}
               >
-                {item}
-              </li>
+                <span className="flex min-h-7 items-center">
+                  <PaymentLogo id={item.id} />
+                </span>
+                <span className="il-product-muted mt-1 block text-[11px]">{item.hint}</span>
+              </button>
             ))}
-          </ul>
-        </aside>
-        <div className="bg-[#0a0a10] p-3">
-          <div className="mb-3 flex items-center justify-between text-[11px] text-zinc-300">
-            <span className="font-medium text-white">Kathmandu Craft</span>
-            <span>Shop · About · Contact · Cart · 2</span>
           </div>
-          <div className="rounded-xl border border-indigo-400/30 bg-gradient-to-br from-indigo-500/20 to-transparent p-5">
-            <p className="text-[10px] font-semibold tracking-[0.18em] text-indigo-200 uppercase">
-              Demo content
-            </p>
-            <h3 className="mt-2 text-xl font-semibold tracking-tight text-white">
-              Handmade in the Kathmandu Valley
-            </h3>
-            <p className="mt-2 max-w-md text-sm text-zinc-300">
-              Wool shawls, brass lamps, and paper goods — ready for eSewa, Khalti, or cash on delivery.
-            </p>
-            <div className="mt-4 inline-flex rounded-full bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white">
-              Shop the collection
+          <p className="il-product-muted mt-4 text-sm leading-6">{active.note}</p>
+        </div>
+        <div className="p-4">
+          <p className="il-product-muted font-mono text-[11px] tracking-[0.16em] uppercase">Order summary</p>
+          <div className="mt-4 flex flex-col gap-3 text-sm">
+            <div className="flex justify-between gap-3">
+              <span>Pashmina wrap</span>
+              <span>Rs. 4,800</span>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span>Delivery · Lalitpur</span>
+              <span>Rs. 150</span>
+            </div>
+            <div className="il-product-bar flex justify-between gap-3 border-t pt-3 font-medium">
+              <span>Total</span>
+              <span>Rs. 4,950</span>
             </div>
           </div>
-          <div className="mt-3 grid grid-cols-3 gap-2">
-            {[
-              ["Pashmina wrap", "Rs 4,800"],
-              ["Lokta journal", "Rs 1,250"],
-              ["Brass diya", "Rs 2,100"],
-            ].map(([name, price]) => (
-              <div key={name} className="rounded-lg border border-white/10 bg-white/5 p-2">
-                <div className="mb-2 h-12 rounded-md bg-gradient-to-br from-indigo-400/30 to-violet-500/10" />
-                <p className="truncate text-[11px] text-white">{name}</p>
-                <p className="text-[11px] text-zinc-300">{price}</p>
-              </div>
-            ))}
+          <div className="mt-5 flex min-h-8 items-center">
+            <PaymentLogo id={active.id} />
           </div>
+          <button type="button" className="il-btn il-btn-primary mt-3 w-full">
+            {active.action}
+          </button>
         </div>
-        <aside className="hidden border-l border-white/10 p-3 md:block">
-          <p className="mb-3 text-[10px] font-semibold tracking-[0.16em] text-zinc-400 uppercase">
-            Design
-          </p>
-          <div className="flex flex-col gap-2 text-xs text-zinc-200">
-            <div className="rounded-md bg-white/5 px-2 py-1.5">Layout · Flex</div>
-            <div className="rounded-md bg-white/5 px-2 py-1.5">Direction · Column</div>
-            <div className="rounded-md bg-white/5 px-2 py-1.5">Gap · 24px</div>
-            <div className="rounded-md bg-indigo-500/20 px-2 py-1.5 text-white">Publish storefront</div>
-          </div>
-        </aside>
       </div>
     </div>
   );
 }
 
-export function CatalogPreview() {
-  const rows = [
-    ["Pashmina wrap", "In stock · 18", "Rs 4,800"],
-    ["Lokta journal", "Low stock · 3", "Rs 1,250"],
-    ["Brass diya", "In stock · 11", "Rs 2,100"],
-    ["Dhaka tote", "In stock · 9", "Rs 1,650"],
-  ];
+const editorSections = [
+  {
+    id: "hero",
+    label: "Hero",
+    title: "Handmade in the Kathmandu Valley",
+    body: "Wool shawls, brass lamps, and paper goods — ready for wallets or cash on delivery.",
+  },
+  {
+    id: "grid",
+    label: "Product grid",
+    title: "This week’s catalog",
+    body: "Live prices and stock from the merchant dashboard, shown in rupees.",
+  },
+  {
+    id: "story",
+    label: "Maker story",
+    title: "Woven in Patan, packed in Kathmandu",
+    body: "A short story section customers can read before they add to cart.",
+  },
+] as const;
+
+export function EditorStudio() {
+  const [active, setActive] = useState<(typeof editorSections)[number]["id"]>("hero");
+  const [viewport, setViewport] = useState<"desktop" | "phone">("desktop");
+  const section = editorSections.find((item) => item.id === active) ?? editorSections[0];
 
   return (
-    <div className="il-preview">
-      <WindowChrome url="dashboard.indigo.com.np/products" />
-      <div className="p-4">
-        <div className="mb-3 flex items-center justify-between">
+    <div className="il-product overflow-hidden">
+      <div className="il-product-bar flex items-center justify-between border-b px-4 py-3 text-xs">
+        <span className="font-mono tracking-[0.14em] uppercase">Storefront editor</span>
+        <div className="flex gap-2">
+          {(["desktop", "phone"] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setViewport(item)}
+              className={cn("px-2 py-1 capitalize", viewport === item ? "bg-[var(--il-indigo-soft)]" : "il-product-muted")}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid md:grid-cols-[168px_1fr]">
+        <aside className="il-product-bar border-b p-3 md:border-r md:border-b-0">
+          <p className="il-product-muted mb-3 font-mono text-[10px] tracking-[0.16em] uppercase">Sections</p>
+          <div className="flex flex-col gap-1">
+            {editorSections.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActive(item.id)}
+                className={cn(
+                  "px-3 py-2 text-left text-sm",
+                  active === item.id ? "bg-[var(--il-indigo-soft)]" : "il-product-muted",
+                )}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </aside>
+        <div className="p-4">
+          <div className={cn("mx-auto", viewport === "phone" ? "max-w-[280px]" : "max-w-none")}>
+            <div className="il-product-muted mb-4 flex items-center justify-between text-xs">
+              <span className="font-medium text-[var(--il-product-ink)]">Kathmandu Craft</span>
+              <span>Shop · Cart · 2</span>
+            </div>
+            <div className="border border-[var(--il-indigo)] bg-[var(--il-indigo-soft)] p-5">
+              <p className="font-mono text-[10px] tracking-[0.16em] uppercase">Demo content</p>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight">{section.title}</h3>
+              <p className="il-product-muted mt-2 text-sm leading-6">{section.body}</p>
+            </div>
+            <div className={cn("mt-3 grid gap-2", viewport === "phone" ? "grid-cols-2" : "grid-cols-3")}>
+              {[
+                ["Pashmina wrap", "Rs. 4,800"],
+                ["Lokta journal", "Rs. 1,250"],
+                ["Brass diya", "Rs. 2,100"],
+              ].map(([name, price]) => (
+                <div key={name} className="il-product-bar il-chip border p-2">
+                  <div className="mb-2 h-12 bg-[var(--il-indigo-soft)]" />
+                  <p className="truncate text-[11px]">{name}</p>
+                  <p className="il-product-muted text-[11px]">{price}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const catalog = [
+  { id: "pashmina", name: "Pashmina wrap", stock: 18, price: "Rs. 4,800", status: "In stock" },
+  { id: "journal", name: "Lokta journal", stock: 3, price: "Rs. 1,250", status: "Low stock" },
+  { id: "diya", name: "Brass diya", stock: 11, price: "Rs. 2,100", status: "In stock" },
+  { id: "tote", name: "Dhaka tote", stock: 9, price: "Rs. 1,650", status: "In stock" },
+] as const;
+
+const orders = [
+  { id: "1042", customer: "Sita R.", total: "Rs. 4,950", method: "eSewa", state: "Paid" },
+  { id: "1041", customer: "Anil K.", total: "Rs. 1,400", method: "COD", state: "Pack" },
+  { id: "1040", customer: "Mina T.", total: "Rs. 3,250", method: "Khalti", state: "Paid" },
+] as const;
+
+export function CatalogBoard() {
+  const [tab, setTab] = useState<"catalog" | "orders">("catalog");
+  const [selected, setSelected] = useState<(typeof catalog)[number]["id"]>("journal");
+  const product = useMemo(
+    () => catalog.find((item) => item.id === selected) ?? catalog[0],
+    [selected],
+  );
+
+  return (
+    <div className="il-product overflow-hidden">
+      <div className="il-product-bar flex items-center justify-between border-b px-4 py-3 text-xs">
+        <div className="flex gap-3">
+          <button type="button" onClick={() => setTab("catalog")} className={tab === "catalog" ? "font-medium" : "il-product-muted"}>
+            Catalog
+          </button>
+          <button type="button" onClick={() => setTab("orders")} className={tab === "orders" ? "font-medium" : "il-product-muted"}>
+            Orders
+          </button>
+        </div>
+        <span className="il-product-muted">{tab === "catalog" ? "4 products" : "3 recent"}</span>
+      </div>
+      {tab === "catalog" ? (
+        <div className="grid lg:grid-cols-[1.2fr_0.8fr]">
           <div>
-            <p className="text-sm font-medium text-white">Live catalog</p>
-            <p className="text-xs text-zinc-300">Prices and stock feed every storefront section.</p>
-          </div>
-          <span className="rounded-full bg-indigo-500/20 px-2 py-1 text-[11px] text-indigo-100">
-            4 products
-          </span>
-        </div>
-        <div className="overflow-hidden rounded-xl border border-white/10">
-          {rows.map(([name, stock, price]) => (
-            <div
-              key={name}
-              className="grid grid-cols-[1fr_auto] gap-2 border-b border-white/10 px-3 py-2.5 last:border-b-0 sm:grid-cols-[1.4fr_1fr_auto]"
-            >
-              <span className="text-sm text-white">{name}</span>
-              <span className="hidden text-xs text-zinc-300 sm:block">{stock}</span>
-              <span className="text-sm text-zinc-100">{price}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-export function PaymentsPreview({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="il-preview">
-      <WindowChrome url="yourstore.indigo.com.np/checkout" />
-      <div className={cn("grid gap-4 p-4", compact ? "grid-cols-1" : "md:grid-cols-[1.1fr_0.9fr]")}>
-        <div>
-          <p className="text-sm font-medium text-white">Checkout</p>
-          {compact ? null : (
-            <p className="mt-1 text-xs text-zinc-300">Customers pay the way they already pay in Nepal.</p>
-          )}
-          <div className={cn("mt-4 grid gap-2", compact ? "grid-cols-2" : "grid-cols-2")}>
-            {[
-              ["eSewa", "Wallet"],
-              ["Khalti", "Wallet"],
-              ["FonePay", "QR / bank"],
-              ["Cash on delivery", "Pay at door"],
-              ["Stripe", "Cards"],
-            ].map(([name, hint]) => (
-              <div key={name} className="rounded-xl border border-white/10 bg-white/5 p-3">
-                <p className="text-sm font-medium whitespace-nowrap text-white">{name}</p>
-                <p className="text-xs text-zinc-300">{hint}</p>
-              </div>
+            {catalog.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setSelected(item.id)}
+                className={cn(
+                  "il-product-bar grid w-full grid-cols-[1fr_auto] gap-3 border-b px-4 py-3 text-left last:border-b-0 sm:grid-cols-[1.4fr_1fr_auto]",
+                  selected === item.id ? "bg-[var(--il-indigo-soft)]" : "",
+                )}
+              >
+                <span className="text-sm">{item.name}</span>
+                <span className="il-product-muted hidden text-xs sm:block">{item.status}</span>
+                <span className="text-sm">{item.price}</span>
+              </button>
             ))}
           </div>
-        </div>
-        {compact ? null : (
-        <div className="rounded-xl border border-white/10 bg-white/5 p-4">
-          <p className="text-xs tracking-wide text-zinc-300 uppercase">Order summary</p>
-          <div className="mt-3 flex justify-between gap-3 text-sm text-zinc-200">
-            <span>Pashmina wrap</span>
-            <span className="shrink-0">Rs 4,800</span>
-          </div>
-          <div className="mt-2 flex justify-between gap-3 text-sm text-zinc-200">
-            <span>Delivery · Lalitpur</span>
-            <span className="shrink-0">Rs 150</span>
-          </div>
-          <div className="mt-4 flex justify-between border-t border-white/10 pt-3 text-sm font-medium text-white">
-            <span>Total</span>
-            <span>Rs 4,950</span>
-          </div>
-          <div className="mt-4 rounded-lg bg-indigo-500 px-3 py-2 text-center text-sm font-medium text-white">
-            Pay with eSewa
+          <div className="il-product-bar border-t p-4 lg:border-t-0 lg:border-l">
+            <p className="il-product-muted font-mono text-[11px] tracking-[0.16em] uppercase">Selected product</p>
+            <h3 className="mt-3 text-xl font-semibold">{product.name}</h3>
+            <p className="il-product-muted mt-2 text-sm">{product.price}</p>
+            <p className="mt-4 text-sm">{product.stock} units available</p>
+            <div className="mt-3 h-1.5 bg-[var(--il-product-line)]">
+              <div
+                className={product.stock <= 3 ? "h-full bg-amber-500" : "h-full bg-emerald-600"}
+                style={{ width: `${Math.min(product.stock * 5, 100)}%` }}
+              />
+            </div>
           </div>
         </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export function OrdersPreview() {
-  return (
-    <div className="il-preview">
-      <WindowChrome url="dashboard.indigo.com.np/orders" />
-      <div className="p-4">
-        <p className="text-sm font-medium text-white">Today’s orders</p>
-        <div className="mt-3 flex flex-col gap-2">
-          {[
-            ["#1842", "Asha Gurung", "Paid · eSewa", "Rs 4,950"],
-            ["#1841", "Bikash Rai", "COD · Pack", "Rs 1,800"],
-            ["#1840", "Nima Sherpa", "Paid · Khalti", "Rs 3,250"],
-          ].map(([id, name, status, total]) => (
-            <div
-              key={id}
-              className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-3 py-2.5"
-            >
-              <div>
-                <p className="text-sm text-white">
-                  {id} · {name}
-                </p>
-                <p className="text-xs text-zinc-300">{status}</p>
-              </div>
-              <span className="text-sm text-zinc-100">{total}</span>
+      ) : (
+        <div>
+          {orders.map((order) => (
+            <div key={order.id} className="il-product-bar grid grid-cols-[auto_1fr_auto] gap-3 border-b px-4 py-3 text-sm last:border-b-0">
+              <span className="font-mono text-xs">#{order.id}</span>
+              <span>
+                {order.customer} · {order.method}
+              </span>
+              <span>
+                {order.total} · {order.state}
+              </span>
             </div>
           ))}
         </div>
-      </div>
+      )}
     </div>
   );
 }
@@ -225,23 +295,21 @@ export function StorefrontPreview({
   products: [string, string][];
 }) {
   return (
-    <div className="il-storefront flex h-full flex-col p-4">
-      <div className="mb-4 flex items-center justify-between text-xs text-zinc-300">
-        <span className="font-medium text-white">{shop}</span>
+    <div className="il-product flex h-full min-h-[280px] flex-col p-4">
+      <div className="il-product-muted mb-4 flex items-center justify-between text-xs">
+        <span className="font-medium text-[var(--il-product-ink)]">{shop}</span>
         <span>{city}</span>
       </div>
-      <div className="rounded-xl bg-gradient-to-br from-indigo-500/25 to-transparent p-4">
-        <p className="text-[10px] font-semibold tracking-[0.16em] text-indigo-200 uppercase">
-          Demo storefront
-        </p>
-        <p className="mt-2 text-lg font-semibold tracking-tight text-white">{headline}</p>
+      <div className="border border-[var(--il-indigo)] bg-[var(--il-indigo-soft)] p-4">
+        <p className="font-mono text-[10px] tracking-[0.16em] uppercase">Demo storefront</p>
+        <p className="mt-2 text-lg font-semibold tracking-tight">{headline}</p>
       </div>
       <div className="mt-3 grid flex-1 grid-cols-2 gap-2">
         {products.map(([name, price]) => (
-          <div key={name} className="rounded-lg border border-white/10 bg-white/5 p-2">
-            <div className="mb-2 h-10 rounded-md bg-gradient-to-br from-violet-400/25 to-indigo-500/10" />
-            <p className="truncate text-[11px] text-white">{name}</p>
-            <p className="text-[11px] text-zinc-300">{price}</p>
+          <div key={name} className="il-product-bar il-chip border p-2">
+            <div className="mb-2 h-10 bg-[var(--il-indigo-soft)]" />
+            <p className="truncate text-[11px]">{name}</p>
+            <p className="il-product-muted text-[11px]">{price}</p>
           </div>
         ))}
       </div>

@@ -1,19 +1,24 @@
 import { Store } from "lucide-react"
+import Link from "next/link"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-svh bg-background">
+    <div className="relative flex min-h-svh bg-background">
+      <div className="absolute top-4 right-4 z-20">
+        <ThemeToggle />
+      </div>
       {/* Left — brand panel */}
       <div className="hidden lg:flex lg:w-1/2 bg-foreground text-background flex-col justify-between p-16 relative overflow-hidden">
         {/* Grid texture */}
         <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width=\'40\' height=\'40\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cpath d=\'M0 0h40v40H0z\' fill=\'none\' stroke=\'white\' stroke-width=\'.5\'/%3E%3C/svg%3E")' }} />
 
-        <div className="relative z-10 flex items-center gap-2.5">
+        <Link href="/" className="relative z-10 flex items-center gap-2.5">
           <div className="flex size-8 items-center justify-center rounded-md bg-background/10 ring-1 ring-background/10">
             <Store className="size-4" />
           </div>
           <span className="text-sm font-semibold tracking-tight">Indigo</span>
-        </div>
+        </Link>
 
         <div className="relative z-10 space-y-8">
           <h2 className="text-3xl font-semibold tracking-tight leading-[1.15]">
