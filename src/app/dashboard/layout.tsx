@@ -72,7 +72,7 @@ export default async function DashboardLayout({
         <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-background focus:border focus:rounded-md focus:shadow-sm focus:text-sm focus:font-medium">
             Skip to content
         </a>
-        <SidebarProvider>
+        <SidebarProvider className="dashboard-shell">
             {/* Sidebar - Server wrapper with client content */}
             <Sidebar collapsible="icon" className="border-r">
                 <SidebarClient

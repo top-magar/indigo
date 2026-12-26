@@ -6,7 +6,13 @@ const log = createLogger("actions:analytics");
 
 import { getAuthenticatedClient } from "@/lib/auth";
 import { analyticsRepository } from "@/features/analytics/repositories";
-import { startOfDay, endOfDay, subDays, startOfYear } from "date-fns";
+import {
+    addZonedDays,
+    endOfZonedDay,
+    getPeriodBounds,
+    startOfZonedDay,
+    zonedYmd,
+} from "@/app/dashboard/_data/date-range";
 import type {
     AnalyticsGranularity,
     RevenueByPeriod,
@@ -38,37 +44,22 @@ async function getAuthenticatedUser() {
 
 function getDateRange(range: DateRange, customFrom?: string, customTo?: string): { from: Date; to: Date; previousFrom: Date; previousTo: Date } {
     const now = new Date();
+    if (range === "today" || range === "7d" || range === "30d" || range === "90d" || range === "custom") {
+        return getPeriodBounds(range, customFrom, customTo, now);
+    }
+
     let from: Date;
-    let to = endOfDay(now);
-    
-    switch (range) {
-        case "today":
-            from = startOfDay(now);
-            break;
-        case "7d":
-            from = startOfDay(subDays(now, 6));
-            break;
-        case "30d":
-            from = startOfDay(subDays(now, 29));
-            break;
-        case "90d":
-            from = startOfDay(subDays(now, 89));
-            break;
-        case "12m":
-            from = startOfDay(subDays(now, 364));
-            break;
-        case "custom":
-            from = customFrom ? startOfDay(new Date(customFrom)) : startOfDay(subDays(now, 29));
-            to = customTo ? endOfDay(new Date(customTo)) : endOfDay(now);
-            break;
-        default:
-            from = startOfDay(subDays(now, 29));
+    const to = endOfZonedDay(now);
+    if (range === "12m") {
+        from = addZonedDays(startOfZonedDay(now), -364);
+    } else {
+        const { year } = zonedYmd(now);
+        from = startOfZonedDay(new Date(Date.UTC(year, 0, 1, 12)));
     }
 
     const duration = to.getTime() - from.getTime();
     const previousTo = new Date(from.getTime() - 1);
     const previousFrom = new Date(previousTo.getTime() - duration);
-
     return { from, to, previousFrom, previousTo };
 }
 
@@ -214,35 +205,7 @@ function getDateRangeFromPeriod(
     customFrom?: string,
     customTo?: string
 ): { from: Date; to: Date } {
-    const now = new Date();
-    let from: Date;
-    let to = endOfDay(now);
-    
-    switch (range) {
-        case "today":
-            from = startOfDay(now);
-            break;
-        case "7d":
-            from = startOfDay(subDays(now, 6));
-            break;
-        case "30d":
-            from = startOfDay(subDays(now, 29));
-            break;
-        case "90d":
-            from = startOfDay(subDays(now, 89));
-            break;
-        case "12m":
-        case "year":
-            from = startOfYear(now);
-            break;
-        case "custom":
-            from = customFrom ? startOfDay(new Date(customFrom)) : startOfDay(subDays(now, 29));
-            to = customTo ? endOfDay(new Date(customTo)) : endOfDay(now);
-            break;
-        default:
-            from = startOfDay(subDays(now, 29));
-    }
-
+    const { from, to } = getDateRange(range, customFrom, customTo);
     return { from, to };
 }
 
