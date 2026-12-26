@@ -288,14 +288,49 @@
   padding: 1.25rem 0.25rem 1.5rem;
 }
 
+.indigo-landing .il-hero-card {
+  position: relative;
+}
+
 .indigo-landing .il-hero-wash {
   position: absolute;
-  inset: 8% -8% auto auto;
+  inset: -16% -14% -20% -14%;
   z-index: 0;
-  width: 78%;
-  height: 72%;
-  background: radial-gradient(ellipse at 62% 42%, color-mix(in srgb, #7c6cf0 46%, transparent), transparent 64%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 46%,
+    color-mix(in srgb, var(--il-indigo) 38%, transparent) 0%,
+    color-mix(in srgb, var(--il-indigo) 16%, transparent) 40%,
+    transparent 72%
+  );
+  filter: blur(32px);
   pointer-events: none;
+}
+
+.dark .indigo-landing .il-hero-wash {
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    color-mix(in srgb, var(--il-indigo) 36%, transparent) 0%,
+    color-mix(in srgb, var(--il-indigo) 14%, transparent) 42%,
+    transparent 74%
+  );
+  opacity: 0.92;
+}
+
+.indigo-landing .il-hero-card .il-storefront {
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--il-ink) 6%, transparent),
+    0 12px 28px color-mix(in srgb, var(--il-ink) 8%, transparent),
+    0 28px 56px color-mix(in srgb, var(--il-ink) 10%, transparent),
+    0 18px 48px color-mix(in srgb, var(--il-indigo) 16%, transparent);
+}
+
+.dark .indigo-landing .il-hero-card .il-storefront {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--il-ink) 6%, transparent),
+    0 14px 32px color-mix(in srgb, #000 48%, transparent),
+    0 32px 64px color-mix(in srgb, #000 42%, transparent),
+    0 0 40px color-mix(in srgb, var(--il-indigo) 18%, transparent);
 }
 
 .indigo-landing .il-band-invert {
@@ -469,6 +504,11 @@
   .indigo-landing .il-hero-stage {
     padding: 0.5rem 0 0;
   }
+
+  .indigo-landing .il-hero-wash {
+    inset: -10% -7% -12% -7%;
+    filter: blur(24px);
+  }
 }
 
 @media (min-width: 1024px) {
@@ -476,7 +516,7 @@
     padding: 1.25rem 0.5rem 6.25rem;
   }
 
-  .indigo-landing .il-hero-stage .il-storefront {
+  .indigo-landing .il-hero-stage .il-hero-card {
     margin-inline: 1.25rem 2.25rem;
   }
 
