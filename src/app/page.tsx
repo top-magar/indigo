@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./landing-v2.css";
-import { LandingV2Page as LandingV2 } from "@/components/landing-v2/landing-v2-page";
-import { sectionData } from "@/data/landing/section-data";
+import { LandingPage } from "@/components/landing/landing-page";
+import { landingFaqs } from "@/data/landing/home";
+import "./landing.css";
 
 const faqSchema = {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  mainEntity: sectionData.faq.items.map((item) => ({
+  mainEntity: landingFaqs.map((item) => ({
     "@type": "Question",
     name: item.question,
     acceptedAnswer: { "@type": "Answer", text: item.answer },
@@ -15,45 +14,28 @@ const faqSchema = {
 };
 
 export const metadata: Metadata = {
-  title: "Indigo | Smarter Commerce Starts with Live Data",
+  title: "Indigo | Open your store in Nepal",
   description:
-    "Indigo is the commerce platform for Nepal with a visual storefront editor, local payment integrations, and real-time business analytics.",
+    "Open your store, design your storefront, and take eSewa, Khalti, FonePay, cash on delivery, and Stripe payments — without writing code.",
   openGraph: {
-    title: "Indigo | Smarter Commerce Starts with Live Data",
+    title: "Indigo | Open your store in Nepal",
     description:
-      "Indigo is the commerce platform for Nepal with a visual storefront editor, local payment integrations, and real-time business analytics.",
+      "A visual storefront editor, live catalog, and local payments for Nepali shop owners.",
     siteName: "Indigo",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Indigo | Smarter Commerce Starts with Live Data",
+    title: "Indigo | Open your store in Nepal",
     description:
-      "Indigo is the commerce platform for Nepal with a visual storefront editor, local payment integrations, and real-time business analytics.",
+      "A visual storefront editor, live catalog, and local payments for Nepali shop owners.",
   },
 };
 
-const geistSans = Geist({
-  subsets: ["latin"],
-  variable: "--font-indigo-sans",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-indigo-mono",
-});
-
-export default function LandingV2Page() {
+export default function HomePage() {
   return (
-    <div className={`lv2-page ${geistSans.variable} ${geistMono.variable}`}>
-      {/* Pre-paint theme boot: sets <html data-theme> before the landing renders,
-          so the light/dark token set is correct on first paint (no FOUC). */}
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `(function(){try{var s=localStorage.getItem("lv2-theme");var t=s||(window.matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;}catch(e){document.documentElement.dataset.theme="dark";}})();`,
-        }}
-      />
-      <LandingV2 />
+    <>
+      <LandingPage />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -63,7 +45,7 @@ export default function LandingV2Page() {
             name: "Indigo",
             url: "https://indigo.example.com",
             description:
-              "E-commerce and storefront platform for Nepal with visual editing and real-time analytics.",
+              "E-commerce platform for Nepal with a visual storefront editor, live catalog, and local payments.",
           }),
         }}
       />
@@ -71,6 +53,6 @@ export default function LandingV2Page() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
-    </div>
+    </>
   );
 }
