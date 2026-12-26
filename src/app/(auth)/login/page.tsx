@@ -63,12 +63,12 @@ function LoginForm() {
   return (
     <div className="w-full max-w-[340px]">
       {/* Mobile logo */}
-      <div className="flex items-center gap-2.5 mb-12 lg:hidden">
+      <Link href="/" className="flex items-center gap-2.5 mb-12 lg:hidden">
         <div className="flex size-8 items-center justify-center rounded-md bg-foreground">
           <Store className="size-4 text-background" />
         </div>
         <span className="text-sm font-semibold tracking-tight">Indigo</span>
-      </div>
+      </Link>
 
       {/* Header */}
       <div className="mb-8">

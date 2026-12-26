@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_ROUTES = ["/", "/login", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/invite", "/suspended", "/coming-soon", "/api/health", "/api/revalidate", "/api/inngest"];
+const PUBLIC_ROUTES = ["/", "/pricing", "/features", "/login", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/invite", "/suspended", "/coming-soon", "/api/health", "/api/revalidate", "/api/inngest"];
 const STORE_PREFIX = "/store/";
 const API_STORE_PREFIX = "/api/store/";
 
