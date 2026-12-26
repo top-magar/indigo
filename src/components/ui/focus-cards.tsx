@@ -26,7 +26,7 @@ export const Card = React.memo(
       onMouseEnter={() => setHovered(index)}
       onMouseLeave={() => setHovered(null)}
       className={cn(
-        "flex w-full flex-col gap-3 transition-all duration-300 ease-out",
+        "flex w-full flex-col gap-3 transition-[opacity,transform] duration-300 ease-out",
         hovered !== null && hovered !== index && "md:scale-[0.98] md:opacity-70",
       )}
     >
