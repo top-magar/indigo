@@ -73,10 +73,10 @@ export function EnhancedRevenueChart({
   const previousTotal = metric === "revenue" ? totalPrevious : totalPreviousOrders;
   const hasGrowth = currentTotal !== undefined && previousTotal !== undefined;
   const growth = hasGrowth
-    ? previousTotal === 0 ? (currentTotal! > 0 ? 100 : 0)
+    ? previousTotal === 0 ? (currentTotal! > 0 ? null : 0)
     : Math.round(((currentTotal! - previousTotal!) / previousTotal!) * 100)
     : 0;
-  const isPositive = growth >= 0;
+  const isPositive = (growth ?? 0) >= 0;
   const empty = (totalCurrent ?? 0) === 0 && (totalPrevious ?? 0) === 0 && (totalCurrentOrders ?? 0) === 0;
 
   const chartData = data.map((point) => ({
@@ -100,13 +100,19 @@ export function EnhancedRevenueChart({
                     ? formatCurrency(currentTotal!, currency)
                     : currentTotal!.toLocaleString("en-NP")}
                 </span>
-                <span className={cn(
-                  "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
-                  isPositive ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
-                )}>
-                  {isPositive ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
-                  {Math.abs(growth)}%
-                </span>
+                {growth === null ? (
+                  <span className="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground">
+                    New
+                  </span>
+                ) : (
+                  <span className={cn(
+                    "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-xs font-medium tabular-nums",
+                    isPositive ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
+                  )}>
+                    {isPositive ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
+                    {Math.abs(growth)}%
+                  </span>
+                )}
               </div>
             )}
           </div>

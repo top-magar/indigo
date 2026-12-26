@@ -6,8 +6,9 @@ import { orders, orderItems, products } from "@/db/schema";
 import { eq, desc, sql, and, lte, gte } from "drizzle-orm";
 import { createLogger } from "@/lib/logger";
 import { withRateLimit } from "@/infrastructure/middleware/rate-limit";
-import { getPeriodBounds } from "@/app/dashboard/_data/date-range";
+import { toIsoTimestamp } from "@/app/dashboard/_data/metrics";
 import { buildDashboardStats } from "./compute";
+import { parseDashboardStatsParams } from "./params";
 const log = createLogger("api:dashboard-stats");
 
 const NO_STORE_HEADERS = { "Cache-Control": "private, no-store" };
@@ -26,7 +27,7 @@ function isNextRedirect(error: unknown): boolean {
         && String((error as { digest?: unknown }).digest).startsWith("NEXT_REDIRECT");
 }
 
-export const GET = withRateLimit("dashboard", async function GET() {
+export const GET = withRateLimit("dashboard", async function GET(request: Request) {
     try {
         const supabase = await createClient();
         const { data: { user: authUser } } = await supabase.auth.getUser();
@@ -39,13 +40,19 @@ export const GET = withRateLimit("dashboard", async function GET() {
             return json({ error: "Forbidden" }, 403);
         }
 
+        const parsed = parseDashboardStatsParams(new URL(request.url).searchParams);
+        if (!parsed.ok) {
+            return json({ error: parsed.error }, 400);
+        }
+
         const tenantId = user.tenantId;
+        const { bounds, range } = parsed;
         const stats = await withTenant(tenantId, async (tx) => {
-            const bounds = getPeriodBounds("30d");
             const tenantOrders = eq(orders.tenantId, tenantId);
             const tenantProducts = eq(products.tenantId, tenantId);
+            const lowStockFilter = and(tenantProducts, eq(products.status, "active"), lte(products.quantity, 10));
 
-            const [orderStats, previousStats, productCount, lowStockItems, recentOrders, profitRow] =
+            const [orderStats, previousStats, productCount, lowStockItems, lowStockCountRow, recentOrders, profitRow] =
                 await Promise.all([
                     tx
                         .select({
@@ -83,8 +90,14 @@ export const GET = withRateLimit("dashboard", async function GET() {
                             price: products.price,
                         })
                         .from(products)
-                        .where(and(tenantProducts, eq(products.status, "active"), lte(products.quantity, 10)))
+                        .where(lowStockFilter)
                         .limit(20),
+
+                    tx
+                        .select({ count: sql<number>`count(*)::int` })
+                        .from(products)
+                        .where(lowStockFilter)
+                        .then(([r]) => r),
 
                     tx.select({
                         id: orders.id,
@@ -126,9 +139,18 @@ export const GET = withRateLimit("dashboard", async function GET() {
                 previousPaidOrders: Number(previousStats?.paidOrders ?? 0),
                 totalProducts: Number(productCount ?? 0),
                 lowStockProducts: lowStockItems,
-                recentOrders,
+                lowStockCount: Number(lowStockCountRow?.count ?? 0),
+                recentOrders: recentOrders.map((order) => ({
+                    ...order,
+                    createdAt: toIsoTimestamp(order.createdAt),
+                })),
                 conversionRate: null,
                 profit: hasCostData ? Number(profitRow?.profit ?? 0) : null,
+                range,
+                from: bounds.from.toISOString(),
+                to: bounds.to.toISOString(),
+                previousFrom: bounds.previousFrom.toISOString(),
+                previousTo: bounds.previousTo.toISOString(),
             });
         });
 

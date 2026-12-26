@@ -1,7 +1,7 @@
 export const STORE_TIMEZONE = "Asia/Kathmandu"
 
-export function calculateGrowth(current: number, previous: number): number {
-  if (previous === 0) return current > 0 ? 100 : 0
+export function calculateGrowth(current: number, previous: number): number | null {
+  if (previous === 0) return current > 0 ? null : 0
   return Math.round(((current - previous) / previous) * 100)
 }
 
@@ -47,5 +47,39 @@ export function summarizePaidAggregates(row: {
     revenue: Number(row.revenue ?? 0),
     paidOrders: Number(row.paidOrders ?? 0),
     totalOrders: Number(row.totalOrders ?? 0),
+  }
+}
+
+export type TimestampValue = Date | string | null | undefined
+
+/** Normalize DB timestamps after unstable_cache JSON serialization. */
+export function toIsoTimestamp(value: TimestampValue): string {
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? "" : value.toISOString()
+  }
+  if (typeof value === "string" && value.length > 0) {
+    const parsed = new Date(value)
+    return Number.isNaN(parsed.getTime()) ? value : parsed.toISOString()
+  }
+  return ""
+}
+
+export function mapDashboardRecentOrder(order: {
+  id: string
+  orderNumber: string
+  total: string | number
+  status: string
+  customerName: string | null
+  customerEmail: string | null
+  createdAt: TimestampValue
+}) {
+  return {
+    id: order.id,
+    orderNumber: order.orderNumber,
+    customerName: order.customerName ?? undefined,
+    customerEmail: order.customerEmail ?? undefined,
+    total: Number(order.total),
+    status: order.status,
+    createdAt: toIsoTimestamp(order.createdAt),
   }
 }

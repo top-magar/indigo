@@ -10,9 +10,15 @@ export interface DashboardStatsInput {
   previousPaidOrders: number
   totalProducts: number
   lowStockProducts: unknown[]
+  lowStockCount: number
   recentOrders: unknown[]
   profit: number | null
   conversionRate: number | null
+  range: string
+  from: string
+  to: string
+  previousFrom: string
+  previousTo: string
 }
 
 export interface DashboardStatsResponse {
@@ -31,6 +37,11 @@ export interface DashboardStatsResponse {
   productList: unknown[]
   conversionRate: number | null
   profit: number | null
+  range: string
+  from: string
+  to: string
+  previousFrom: string
+  previousTo: string
 }
 
 export function buildDashboardStats(input: DashboardStatsInput): DashboardStatsResponse {
@@ -45,10 +56,15 @@ export function buildDashboardStats(input: DashboardStatsInput): DashboardStatsR
     previousAvgOrderValue: computeAverageOrderValue(input.previousRevenue, input.previousPaidOrders),
     totalProducts: input.totalProducts,
     lowStockProducts: input.lowStockProducts,
-    lowStockCount: input.lowStockProducts.length,
+    lowStockCount: input.lowStockCount,
     recentOrders: input.recentOrders,
     productList: input.lowStockProducts.slice(0, 5),
     conversionRate: input.conversionRate,
     profit: input.profit,
+    range: input.range,
+    from: input.from,
+    to: input.to,
+    previousFrom: input.previousFrom,
+    previousTo: input.previousTo,
   }
 }

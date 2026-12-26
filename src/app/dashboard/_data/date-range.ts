@@ -74,6 +74,43 @@ export function parseDashboardRange(value: string | undefined | null): Dashboard
   return "30d"
 }
 
+export function isDashboardRange(value: string | undefined | null): value is DashboardRange {
+  return !!value && (DASHBOARD_RANGES as readonly string[]).includes(value)
+}
+
+const YMD_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/
+
+export function isYmd(value: string | undefined | null): value is string {
+  if (!value || !YMD_PATTERN.test(value)) return false
+  const [, year, month, day] = value.match(YMD_PATTERN) ?? []
+  const utc = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)))
+  return utc.getUTCFullYear() === Number(year)
+    && utc.getUTCMonth() === Number(month) - 1
+    && utc.getUTCDate() === Number(day)
+}
+
+/** Format a picker Date with its local calendar day, never UTC via toISOString. */
+export function formatLocalYmd(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  return `${year}-${month}-${day}`
+}
+
+/** Parse YYYY-MM-DD as a local calendar date for date pickers. */
+export function parseLocalYmd(value: string): Date | undefined {
+  if (!isYmd(value)) return undefined
+  const [, year, month, day] = value.match(YMD_PATTERN) ?? []
+  return new Date(Number(year), Number(month) - 1, Number(day))
+}
+
+function zonedDayFromYmd(value: string, timeZone: string): Date | null {
+  if (!isYmd(value)) return null
+  const [, year, month, day] = value.match(YMD_PATTERN) ?? []
+  // Noon UTC stays on the same Kathmandu calendar day (UTC+5:45).
+  return startOfZonedDay(new Date(Date.UTC(Number(year), Number(month) - 1, Number(day), 12)), timeZone)
+}
+
 export function getPeriodBounds(
   range: DashboardRange,
   customFrom?: string,
@@ -106,10 +143,10 @@ export function getPeriodBounds(
       break
     }
     case "custom": {
-      const fromDate = customFrom ? new Date(customFrom) : addZonedDays(todayStart, -29, timeZone)
-      const toDate = customTo ? new Date(customTo) : now
-      from = startOfZonedDay(Number.isNaN(fromDate.getTime()) ? addZonedDays(todayStart, -29, timeZone) : fromDate, timeZone)
-      to = endOfZonedDay(Number.isNaN(toDate.getTime()) ? now : toDate, timeZone)
+      const fromDay = customFrom ? zonedDayFromYmd(customFrom, timeZone) : null
+      const toDay = customTo ? zonedDayFromYmd(customTo, timeZone) : null
+      from = fromDay ?? addZonedDays(todayStart, -29, timeZone)
+      to = toDay ? endOfZonedDay(toDay, timeZone) : todayEnd
       if (from > to) {
         const swap = from
         from = startOfZonedDay(to, timeZone)

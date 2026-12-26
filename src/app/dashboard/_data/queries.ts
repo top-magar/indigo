@@ -11,6 +11,8 @@ import { eq, and, gte, lte, asc, desc, count, sql } from "drizzle-orm"
 import {
   computeAverageOrderValue,
   summarizePaidAggregates,
+  toIsoTimestamp,
+  type TimestampValue,
 } from "./metrics"
 import {
   getPeriodBounds,
@@ -37,11 +39,12 @@ export interface DashboardData {
   previousAvgOrderValue: number
   todayRevenue: number
   todayOrders: number
-  recentOrders: Array<{ id: string; orderNumber: string; total: string; status: string; customerName: string | null; customerEmail: string | null; createdAt: Date | null }>
+  recentOrders: Array<{ id: string; orderNumber: string; total: string; status: string; customerName: string | null; customerEmail: string | null; createdAt: TimestampValue }>
   totalCustomers: number
   newCustomers: number
   previousCustomers: number
   lowStockProducts: Array<{ id: string; name: string; quantity: number | null; price: string; images: unknown }>
+  lowStockCount: number
   totalProducts: number
   chartData: ChartPoint[]
   hasPayments: boolean
@@ -52,7 +55,9 @@ export interface DashboardData {
 const paidRevenueSql = sql<number>`coalesce(sum(${orders.total}::numeric) filter (where ${orders.paymentStatus} = 'paid'), 0)::float`
 const paidOrdersSql = sql<number>`count(*) filter (where ${orders.paymentStatus} = 'paid')::int`
 const totalOrdersSql = sql<number>`count(*)::int`
-const nptDaySql = sql<string>`to_char(${orders.createdAt} AT TIME ZONE 'Asia/Kathmandu', 'YYYY-MM-DD')`
+// Live orders.created_at is timestamptz (scripts/supabase/004-orders.sql).
+// Cast keeps Kathmandu buckets correct if a timestamp-without-tz column is read in a UTC session.
+const nptDaySql = sql<string>`to_char((${orders.createdAt}::timestamptz AT TIME ZONE 'Asia/Kathmandu'), 'YYYY-MM-DD')`
 
 async function loadDashboardData(
   userId: string,
@@ -87,6 +92,7 @@ async function loadDashboardData(
         [{ value: newCustomers }],
         [{ value: previousCustomers }],
         lowStockProducts,
+        [{ value: lowStockCount }],
         [{ value: totalProducts }],
         currentSeries,
         previousSeries,
@@ -136,12 +142,18 @@ async function loadDashboardData(
           lte(products.quantity, 10),
         )).orderBy(asc(products.quantity)).limit(10),
 
+        tx.select({ value: count() }).from(products).where(and(
+          tenantProducts,
+          eq(products.status, "active"),
+          lte(products.quantity, 10),
+        )),
+
         tx.select({ value: count() }).from(products).where(tenantProducts),
 
         tx.select({
           day: nptDaySql,
           revenue: paidRevenueSql,
-          orders: totalOrdersSql,
+          orders: paidOrdersSql,
         }).from(orders).where(and(
           tenantOrders,
           gte(orders.createdAt, bounds.from),
@@ -151,7 +163,7 @@ async function loadDashboardData(
         tx.select({
           day: nptDaySql,
           revenue: paidRevenueSql,
-          orders: totalOrdersSql,
+          orders: paidOrdersSql,
         }).from(orders).where(and(
           tenantOrders,
           gte(orders.createdAt, bounds.previousFrom),
@@ -174,11 +186,15 @@ async function loadDashboardData(
         previousAvgOrderValue: computeAverageOrderValue(previous.revenue, previous.paidOrders),
         todayRevenue: today.revenue,
         todayOrders: today.totalOrders,
-        recentOrders,
+        recentOrders: recentOrders.map((order) => ({
+          ...order,
+          createdAt: toIsoTimestamp(order.createdAt),
+        })),
         totalCustomers,
         newCustomers,
         previousCustomers,
         lowStockProducts,
+        lowStockCount,
         totalProducts,
         chartData: alignChartSeries(bounds.from, bounds.to, bounds.previousFrom, bounds.previousTo, currentSeries, previousSeries),
       }

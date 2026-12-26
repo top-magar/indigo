@@ -4,13 +4,18 @@ import {
   computeAverageOrderValue,
   getGreeting,
   isLimitedAnalyticsPlan,
+  mapDashboardRecentOrder,
   summarizePaidAggregates,
+  toIsoTimestamp,
 } from "@/app/dashboard/_data/metrics"
 import {
+  formatLocalYmd,
   getPeriodBounds,
   parseDashboardRange,
+  parseLocalYmd,
   rangeChangeLabel,
 } from "@/app/dashboard/_data/date-range"
+import { parseDashboardStatsParams } from "@/app/api/dashboard/stats/params"
 import { alignChartSeries } from "@/app/dashboard/_data/chart"
 import { buildDashboardStats } from "@/app/api/dashboard/stats/compute"
 
@@ -82,6 +87,45 @@ describe("dashboard date ranges", () => {
     expect(rangeChangeLabel("today")).toBe("vs yesterday")
     expect(rangeChangeLabel("month")).toBe("vs previous period")
   })
+
+  it("formats picker dates from the local calendar day", () => {
+    const localMidnight = new Date(2026, 11, 20, 0, 0, 0)
+    expect(formatLocalYmd(localMidnight)).toBe("2026-12-20")
+    expect(parseLocalYmd("2026-12-20")?.getDate()).toBe(20)
+  })
+
+  it("keeps custom YYYY-MM-DD bounds on the Kathmandu calendar day", () => {
+    const bounds = getPeriodBounds("custom", "2026-12-20", "2026-12-20")
+    expect(bounds.from.toISOString()).toBe("2026-12-19T18:15:00.000Z")
+    expect(bounds.to.toISOString()).toBe("2026-12-20T18:14:59.999Z")
+  })
+})
+
+describe("dashboard stats query params", () => {
+  it("defaults a missing range to 30d and resolves the Kathmandu window", () => {
+    const parsed = parseDashboardStatsParams(new URLSearchParams())
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect(parsed.range).toBe("30d")
+    expect(parsed.bounds.range).toBe("30d")
+  })
+
+  it("accepts custom YYYY-MM-DD dates and rejects invalid params", () => {
+    const custom = parseDashboardStatsParams(new URLSearchParams("range=custom&from=2026-12-20&to=2026-12-21"))
+    expect(custom.ok).toBe(true)
+    if (custom.ok) {
+      expect(custom.bounds.from.toISOString()).toBe("2026-12-19T18:15:00.000Z")
+    }
+
+    expect(parseDashboardStatsParams(new URLSearchParams("range=year"))).toEqual({
+      ok: false,
+      error: "Invalid range",
+    })
+    expect(parseDashboardStatsParams(new URLSearchParams("range=custom&from=20-12-2026"))).toEqual({
+      ok: false,
+      error: "Invalid from date",
+    })
+  })
 })
 
 describe("chart series alignment", () => {
@@ -122,8 +166,12 @@ describe("plan gating", () => {
 })
 
 describe("growth helper", () => {
-  it("returns 100 when previous is zero and current is positive", () => {
-    expect(calculateGrowth(10, 0)).toBe(100)
+  it("returns null when previous is zero and current is positive", () => {
+    expect(calculateGrowth(10, 0)).toBeNull()
+  })
+
+  it("returns 0 when both periods are empty", () => {
+    expect(calculateGrowth(0, 0)).toBe(0)
   })
 })
 
@@ -139,9 +187,15 @@ describe("dashboard stats payload", () => {
       previousPaidOrders: 4,
       totalProducts: 12,
       lowStockProducts: [{ id: "1" }],
+      lowStockCount: 14,
       recentOrders: [],
       conversionRate: null,
       profit: 4200,
+      range: "30d",
+      from: "2026-11-27T18:15:00.000Z",
+      to: "2026-12-27T18:14:59.999Z",
+      previousFrom: "2026-10-28T18:15:00.000Z",
+      previousTo: "2026-11-27T18:14:59.999Z",
     })
 
     expect(stats.previousRevenue).toBe(12000)
@@ -149,6 +203,8 @@ describe("dashboard stats payload", () => {
     expect(stats.avgOrderValue).toBe(3000)
     expect(stats.conversionRate).toBeNull()
     expect(stats.profit).toBe(4200)
+    expect(stats.lowStockCount).toBe(14)
+    expect(stats.range).toBe("30d")
   })
 
   it("returns null profit and conversion when source data is missing", () => {
@@ -162,12 +218,40 @@ describe("dashboard stats payload", () => {
       previousPaidOrders: 0,
       totalProducts: 0,
       lowStockProducts: [],
+      lowStockCount: 0,
       recentOrders: [],
       conversionRate: null,
       profit: null,
+      range: "7d",
+      from: "2026-12-20T18:15:00.000Z",
+      to: "2026-12-27T18:14:59.999Z",
+      previousFrom: "2026-12-13T18:15:00.000Z",
+      previousTo: "2026-12-20T18:14:59.999Z",
     })
     expect(stats.conversionRate).toBeNull()
     expect(stats.profit).toBeNull()
     expect(stats.avgOrderValue).toBe(0)
+  })
+})
+
+describe("dashboard timestamp serialization", () => {
+  it("maps recent orders when unstable_cache returns createdAt as a string", () => {
+    const cachedCreatedAt = "2026-12-20T04:30:00.000Z"
+    expect(toIsoTimestamp(cachedCreatedAt)).toBe(cachedCreatedAt)
+    expect(toIsoTimestamp(new Date(cachedCreatedAt))).toBe(cachedCreatedAt)
+    expect(toIsoTimestamp(null)).toBe("")
+
+    const mapped = mapDashboardRecentOrder({
+      id: "ord_1",
+      orderNumber: "KC-SEED-0001",
+      total: "1850.00",
+      status: "delivered",
+      customerName: "Anita Shrestha",
+      customerEmail: "anita.shrestha@example.np",
+      createdAt: cachedCreatedAt,
+    })
+
+    expect(mapped.createdAt).toBe(cachedCreatedAt)
+    expect(mapped.total).toBe(1850)
   })
 })

@@ -21,6 +21,7 @@ import {
   parseDashboardRange,
   rangeChangeLabel,
 } from "./_data/queries"
+import { mapDashboardRecentOrder } from "./_data/metrics"
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -64,10 +65,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
       : { label: "Products", value: d.totalProducts, changeLabel: "in catalog", isCurrency: false },
   ]
 
-  const ordersData: OrderData[] = d.recentOrders.map((o) => ({
-    id: o.id, orderNumber: o.orderNumber, customerName: o.customerName ?? undefined,
-    customerEmail: o.customerEmail ?? undefined, total: Number(o.total), status: o.status, createdAt: o.createdAt?.toISOString() ?? "",
-  }))
+  const ordersData: OrderData[] = d.recentOrders.map(mapDashboardRecentOrder)
 
   const lowStock = d.lowStockProducts.map((product) => ({
     id: product.id,
@@ -142,13 +140,13 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
             currency={currency}
             totalCurrent={d.currentRevenue}
             totalPrevious={d.previousRevenue}
-            totalCurrentOrders={d.currentOrderCount}
-            totalPreviousOrders={d.previousOrderCount}
+            totalCurrentOrders={d.currentPaidOrders}
+            totalPreviousOrders={d.previousPaidOrders}
           />
         </div>
         <div className="space-y-3">
           <QuickActionsCard storeSlug={d.tenant.slug} />
-          <LowStockProducts products={lowStock} currency={currency} />
+          <LowStockProducts products={lowStock} currency={currency} count={d.lowStockCount} />
         </div>
       </div>
 

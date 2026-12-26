@@ -11,7 +11,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { DateRangePicker } from "@/components/ui/date-range-picker"
-import type { DashboardRange } from "../_data/date-range"
+import { formatLocalYmd, parseLocalYmd, type DashboardRange } from "../_data/date-range"
 
 const RANGE_OPTIONS: Array<{ value: DashboardRange; label: string }> = [
   { value: "today", label: "Today" },
@@ -79,16 +79,16 @@ export function DashboardDateRangeFilter({ range, from, to }: DashboardDateRange
           presets={["today", "7d", "30d", "90d"]}
           className="rounded-lg"
           value={{
-            from: from ? new Date(from) : undefined,
-            to: to ? new Date(to) : undefined,
+            from: from ? parseLocalYmd(from) : undefined,
+            to: to ? parseLocalYmd(to) : undefined,
             preset: "custom",
           }}
           onChange={(value) => {
             if (!value.from || !value.to) return
             updateParams({
               range: "custom",
-              from: value.from.toISOString().slice(0, 10),
-              to: value.to.toISOString().slice(0, 10),
+              from: formatLocalYmd(value.from),
+              to: formatLocalYmd(value.to),
             })
           }}
         />

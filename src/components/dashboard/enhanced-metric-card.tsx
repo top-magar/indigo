@@ -8,7 +8,7 @@ import { cn } from "@/shared/utils";
 export interface EnhancedMetricData {
   label: string;
   value: string | number;
-  change?: number;
+  change?: number | null;
   changeLabel?: string;
   icon?: string;
   iconColor?: string;
@@ -37,13 +37,19 @@ export function EnhancedMetricCard({ metric, currency = "NPR" }: Props) {
         <p className="text-2xl font-semibold tracking-tight tabular-nums">{formatted}</p>
         {change !== undefined && (
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className={cn(
-              "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium tabular-nums",
-              isPositive ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
-            )}>
-              {isPositive ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
-              {isPositive ? "+" : ""}{change.toFixed(1)}%
-            </span>
+            {change === null ? (
+              <span className="inline-flex items-center rounded-full bg-muted px-1.5 py-0.5 font-medium text-muted-foreground">
+                New
+              </span>
+            ) : (
+              <span className={cn(
+                "inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 font-medium tabular-nums",
+                isPositive ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
+              )}>
+                {isPositive ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />}
+                {isPositive ? "+" : ""}{change.toFixed(1)}%
+              </span>
+            )}
             {changeLabel && <span className="text-muted-foreground">{changeLabel}</span>}
           </div>
         )}

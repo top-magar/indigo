@@ -13,6 +13,7 @@ import {
     startOfZonedDay,
     zonedYmd,
 } from "@/app/dashboard/_data/date-range";
+import { toIsoTimestamp } from "@/app/dashboard/_data/metrics";
 import type {
     AnalyticsGranularity,
     RevenueByPeriod,
@@ -139,7 +140,7 @@ export async function getAnalyticsData(
         order_number: o.orderNumber,
         total: parseFloat(o.total),
         status: o.status,
-        created_at: o.createdAt.toISOString(),
+        created_at: toIsoTimestamp(o.createdAt),
         customer_name: o.customerName,
     }));
 

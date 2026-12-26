@@ -19,24 +19,26 @@ export interface LowStockProduct {
 interface LowStockProductsProps {
   products: LowStockProduct[];
   currency: string;
+  count?: number;
 }
 
-export function LowStockProducts({ products, currency }: LowStockProductsProps) {
+export function LowStockProducts({ products, currency, count }: LowStockProductsProps) {
+  const lowStockCount = count ?? products.length;
   return (
     <Card className="rounded-xl border border-border bg-card py-0 ring-0">
       <CardHeader className="px-4 py-4">
         <div className="flex items-center gap-2">
           <AlertTriangle className="size-4 text-warning" />
           <CardTitle className="text-sm font-medium">Low stock</CardTitle>
-          {products.length > 0 && (
+          {lowStockCount > 0 && (
             <Badge variant="secondary" className="ml-auto rounded-full text-xs">
-              {products.length} {products.length === 1 ? "item" : "items"}
+              {lowStockCount} {lowStockCount === 1 ? "item" : "items"}
             </Badge>
           )}
         </div>
       </CardHeader>
       <CardContent className="px-4 pb-4 pt-0">
-        {products.length === 0 ? (
+        {lowStockCount === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
             <div className="size-9 rounded-lg bg-success/10 flex items-center justify-center mb-3">
               <Package className="size-5 text-success" />
