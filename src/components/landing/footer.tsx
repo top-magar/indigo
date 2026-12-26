@@ -10,7 +10,7 @@ export function LandingFooter() {
       <span className="il-plus il-plus-tr" aria-hidden />
       <div className="il-shell il-section">
         <div className="grid gap-10 md:grid-cols-[1.2fr_2fr]">
-          <div className="il-reveal">
+          <div>
             <Link href="/" className="text-lg font-semibold tracking-tight">
               Indigo
             </Link>
@@ -23,7 +23,7 @@ export function LandingFooter() {
           </div>
           <div className="grid gap-8 sm:grid-cols-3">
             {landingFooterColumns.map((column) => (
-              <div key={column.title} className="il-reveal">
+              <div key={column.title}>
                 <p className="text-sm font-medium">{column.title}</p>
                 <ul className="mt-3 flex flex-col gap-2">
                   {column.links.map((link) => (

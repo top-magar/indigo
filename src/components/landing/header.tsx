@@ -47,7 +47,7 @@ export function LandingHeader() {
       <div className="il-shell">
         <div className="flex items-center justify-between gap-3 px-3 py-3 md:px-5">
           <Link href="/" className="flex items-center gap-2">
-            <span className="flex size-7 items-center justify-center bg-[var(--il-ink)] text-[11px] font-semibold text-[var(--il-bg)]">
+            <span className="flex size-7 items-center justify-center rounded-md bg-[var(--il-ink)] text-[11px] font-semibold text-[var(--il-bg)]">
               In
             </span>
             <span className="text-sm font-semibold tracking-tight">Indigo</span>
@@ -81,7 +81,7 @@ export function LandingHeader() {
             <LandingThemeToggle />
             <button
               type="button"
-              className="inline-flex size-9 items-center justify-center border border-[var(--il-line)]"
+              className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--il-line)]"
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               onClick={() => setOpen((value) => !value)}

@@ -115,6 +115,7 @@
   justify-content: center;
   min-height: 2.75rem;
   padding: 0 1.1rem;
+  border-radius: 0.5rem;
   font-size: 0.9rem;
   font-weight: 550;
   text-decoration: none;
@@ -139,10 +140,167 @@
   background: var(--il-bg-elevated);
 }
 
-.indigo-landing .il-product {
+.indigo-landing .il-product,
+.indigo-landing .il-storefront {
   border: 1px solid var(--il-product-line);
+  border-radius: 0.75rem;
   background: var(--il-product);
   color: var(--il-product-ink);
+}
+
+.indigo-landing .il-storefront {
+  background: var(--il-bg-elevated);
+  color: var(--il-ink);
+}
+
+.indigo-landing .il-elevate {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--il-ink) 4%, transparent),
+    0 18px 40px color-mix(in srgb, var(--il-ink) 8%, transparent);
+}
+
+.indigo-landing .il-photo {
+  border-radius: 0.5rem;
+  background: var(--il-product-chip);
+}
+
+.indigo-landing .il-photo.rounded-none {
+  border-radius: 0;
+}
+
+.indigo-landing .il-product-card {
+  overflow: hidden;
+  border: 1px solid var(--il-product-line);
+  border-radius: 0.5rem;
+  background: var(--il-bg-elevated);
+}
+
+.indigo-landing .il-badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--il-indigo-soft);
+  color: var(--il-indigo);
+  padding: 0.15rem 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.indigo-landing .il-badge-soft {
+  background: var(--il-product-chip);
+  color: var(--il-muted);
+}
+
+.indigo-landing .il-badge-paid {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.indigo-landing .il-badge-on-photo {
+  background: rgba(250, 250, 248, 0.94);
+  color: #312e81;
+  box-shadow: 0 1px 2px rgba(17, 17, 17, 0.12);
+}
+
+.dark .indigo-landing .il-badge-paid,
+.indigo-landing .il-band-invert .il-badge-paid {
+  color: #6ee7b7;
+}
+
+.indigo-landing .il-field {
+  display: block;
+  width: 100%;
+  min-height: 2.4rem;
+  border: 1px solid var(--il-product-line);
+  border-radius: 0.5rem;
+  background: var(--il-product);
+  color: var(--il-product-ink);
+  padding: 0 0.7rem;
+  font-size: 0.85rem;
+}
+
+.indigo-landing .il-float-card {
+  border: 1px solid var(--il-product-line);
+  border-radius: 0.75rem;
+  background: var(--il-product);
+  color: var(--il-product-ink);
+  padding: 0.9rem 1rem;
+}
+
+.indigo-landing .il-hero .il-section {
+  padding-top: 3rem;
+  padding-bottom: 4.5rem;
+}
+
+.indigo-landing .il-hero-stage {
+  padding: 1.25rem 0.25rem 1.5rem;
+}
+
+.indigo-landing .il-hero-wash {
+  position: absolute;
+  inset: 8% -8% auto auto;
+  z-index: 0;
+  width: 78%;
+  height: 72%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--il-indigo) 22%, transparent), transparent 68%);
+  pointer-events: none;
+}
+
+.indigo-landing .il-band-invert {
+  --il-bg: #0d0d0f;
+  --il-bg-elevated: #161618;
+  --il-ink: #f4f4f1;
+  --il-body: #c8c8c2;
+  --il-muted: #a3a39c;
+  --il-line: rgba(244, 244, 241, 0.12);
+  --il-line-strong: rgba(244, 244, 241, 0.22);
+  --il-indigo: #818cf8;
+  --il-indigo-soft: rgba(129, 140, 248, 0.14);
+  --il-product: #161618;
+  --il-product-ink: #f4f4f1;
+  --il-product-muted: #a3a39c;
+  --il-product-line: rgba(244, 244, 241, 0.12);
+  --il-product-chip: #1c1c1e;
+  background: #0d0d0f;
+  color: var(--il-ink);
+}
+
+.indigo-landing .il-band-invert .il-shell {
+  background: #0d0d0f;
+}
+
+.indigo-landing .il-band-invert .il-plus {
+  background: #0d0d0f;
+}
+
+.indigo-landing .il-band-invert .il-btn-primary {
+  background: #f4f4f1;
+  color: #111111;
+}
+
+.indigo-landing .il-band-invert .il-btn-ghost {
+  border-color: rgba(244, 244, 241, 0.28);
+  color: #f4f4f1;
+}
+
+.indigo-landing .il-band-invert .il-btn-ghost:hover {
+  background: #161618;
+}
+
+.indigo-landing .il-plan {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--il-line);
+  border-radius: 0.75rem;
+  background: var(--il-bg-elevated);
+  padding: 1.5rem;
+}
+
+.indigo-landing .il-plan-featured {
+  border-color: var(--il-indigo);
+  box-shadow: 0 16px 36px color-mix(in srgb, var(--il-indigo) 12%, transparent);
 }
 
 .indigo-landing .il-product-bar,
@@ -230,9 +388,23 @@
   max-width: 120px;
 }
 
-.dark .indigo-landing .il-khalti-plate {
+.dark .indigo-landing .il-khalti-plate,
+.indigo-landing .il-band-invert .il-khalti-plate {
   background: #f4f4f1;
   padding: 4px 8px;
+  border-radius: 0.375rem;
+}
+
+.indigo-landing .il-band-invert .il-logo-light {
+  display: none;
+}
+
+.indigo-landing .il-band-invert .il-logo-dark {
+  display: block;
+}
+
+.indigo-landing .il-band-invert .il-stripe-logo {
+  filter: brightness(0) invert(1);
 }
 
 @media (max-width: 768px) {
@@ -242,6 +414,20 @@
 
   .indigo-landing .il-shell {
     width: calc(100% - 0.75rem);
+  }
+
+  .indigo-landing .il-hero-stage {
+    padding: 0.5rem 0 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .indigo-landing .il-hero-stage {
+    padding: 1.25rem 0 6.25rem;
+  }
+
+  .indigo-landing .il-hero-stage .il-storefront {
+    margin-inline: 1.75rem;
   }
 }
 

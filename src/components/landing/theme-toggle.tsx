@@ -9,7 +9,7 @@ export function LandingThemeToggle() {
   return (
     <button
       type="button"
-      className="inline-flex size-9 items-center justify-center border border-[var(--il-line)] text-[var(--il-ink)]"
+      className="inline-flex size-9 items-center justify-center rounded-lg border border-[var(--il-line)] text-[var(--il-ink)]"
       onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
       aria-label="Toggle light and dark theme"
     >
