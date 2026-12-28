@@ -23,12 +23,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { cn, formatCurrency } from "@/shared/utils";
 import { EmptyState } from "@/components/ui/empty-state";
 import { exportAnalyticsReport } from "./actions";
@@ -132,63 +126,50 @@ export function AnalyticsDashboardView({
     const empty = !hasData(data);
 
     return (
-        <TooltipProvider>
             <div className={cn("space-y-6", isPending && "opacity-60 pointer-events-none transition-opacity")}>
                 {/* Header */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <h1 className="text-lg font-semibold tracking-tight">Analytics</h1>
                     <div className="flex items-center gap-2">
-                        {isFreeTier ? (
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <div className="flex items-center gap-1.5 h-7 px-2 rounded-md border bg-background text-muted-foreground text-xs">
-                                        <Calendar className="size-3.5" />
-                                        Last 7 days
-                                    </div>
-                                </TooltipTrigger>
-                                <TooltipContent>
-                                    <p>Upgrade to access longer date ranges</p>
-                                </TooltipContent>
-                            </Tooltip>
-                        ) : (
-                            <Select value={dateRange} onValueChange={(v) => onRangeChange?.(v)}>
-                                <SelectTrigger className="w-[160px] bg-background" aria-label="Date range">
-                                    <Calendar className="size-3.5" />
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="today">Today</SelectItem>
-                                    <SelectItem value="7d">Last 7 days</SelectItem>
-                                    <SelectItem value="30d">Last 30 days</SelectItem>
-                                    <SelectItem value="90d">Last 90 days</SelectItem>
-                                    <SelectItem value="year">This year</SelectItem>
-                                    <SelectItem value="12m">Last 12 months</SelectItem>
-                                </SelectContent>
-                            </Select>
+                        <Select value={dateRange} onValueChange={(v) => onRangeChange?.(v)}>
+                            <SelectTrigger className="w-[160px] rounded-lg bg-card" aria-label="Date range">
+                                <Calendar className="size-3.5" />
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="today">Today</SelectItem>
+                                <SelectItem value="7d">Last 7 days</SelectItem>
+                                <SelectItem value="30d">Last 30 days</SelectItem>
+                                <SelectItem value="90d">Last 90 days</SelectItem>
+                                {!isFreeTier && <SelectItem value="year">This year</SelectItem>}
+                                {!isFreeTier && <SelectItem value="12m">Last 12 months</SelectItem>}
+                            </SelectContent>
+                        </Select>
+                        {!isFreeTier && (
+                            <Button variant="outline" className="rounded-lg" onClick={onExport}>
+                                <Download className="size-3.5" />
+                                Export
+                            </Button>
                         )}
-                        <Button variant="outline" onClick={onExport}>
-                            <Download className="size-3.5" />
-                            Export
-                        </Button>
                     </div>
                 </div>
 
                 {/* Free Tier Banner */}
                 {isFreeTier && (
-                    <div className="flex items-center justify-between gap-4 p-4 rounded-lg border border-warning/40">
+                    <div className="flex items-center justify-between gap-4 p-4 rounded-xl border border-border bg-card">
                         <div className="flex items-center gap-3">
-                            <div className="size-9 rounded-lg bg-warning/10 flex items-center justify-center">
-                                <TrendingUp className="size-4 text-warning" />
+                            <div className="size-9 rounded-lg bg-muted flex items-center justify-center">
+                                <TrendingUp className="size-4 text-muted-foreground" />
                             </div>
                             <div>
-                                <p className="text-sm font-medium">You&apos;re viewing limited analytics</p>
+                                <p className="text-sm font-medium">Basic analytics are included</p>
                                 <p className="text-xs text-muted-foreground">
-                                    Free plan shows last 7 days only. Upgrade for full history and advanced insights.
+                                    Revenue and order trends are available on trial. Upgrade to Growth for product, category, and export insights.
                                 </p>
                             </div>
                         </div>
-                        <Button variant="outline" asChild>
-                            <Link href="/dashboard/settings?tab=billing">Upgrade</Link>
+                        <Button variant="outline" className="rounded-lg" asChild>
+                            <Link href="/dashboard/settings/billing">Upgrade</Link>
                         </Button>
                     </div>
                 )}
@@ -197,13 +178,13 @@ export function AnalyticsDashboardView({
                     <EmptyState
                         icon={BarChart3}
                         title="No analytics data yet"
-                        description="Once you receive orders, your sales data will appear here."
-                        className="py-16"
+                        description="Once you receive orders, revenue and order trends will appear here."
+                        className="py-16 rounded-xl border border-border bg-card"
                     />
                 ) : (
                     <>
                         {/* Stats Row */}
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 rounded-lg border p-4">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 rounded-xl border border-border bg-card p-4">
                             <StatItem label="Revenue" value={formatCurrency(overview.revenue, currency)} change={overview.revenueChange} />
                             <StatItem label="Orders" value={overview.orders.toLocaleString()} change={overview.ordersChange} />
                             <StatItem label="Avg Order" value={formatCurrency(overview.avgOrderValue, currency)} change={overview.avgOrderValueChange} />
@@ -211,12 +192,38 @@ export function AnalyticsDashboardView({
                         </div>
 
                         {/* Revenue Chart */}
-                        <div className="rounded-lg border p-4 space-y-3">
-                            <h2 className="text-sm font-medium">Revenue Over Time</h2>
+                        <div className="rounded-xl border border-border bg-card p-4 space-y-3">
+                            <h2 className="text-sm font-medium">Revenue and orders over time</h2>
                             <RevenueChart data={data.revenueChart} currency={currency} />
                         </div>
 
-                        {/* Bottom Row: Top Products + Orders by Status */}
+                        {isFreeTier ? (
+                            <div className="rounded-xl border border-border bg-card p-4">
+                                <h2 className="text-sm font-medium">Orders by status</h2>
+                                <p className="text-xs text-muted-foreground mt-1 mb-3">A simple breakdown of order volume in this period.</p>
+                                {data.ordersByStatus.length === 0 ? (
+                                    <EmptyState icon={ShoppingCart} title="No orders yet" className="py-8" />
+                                ) : (
+                                    <div className="space-y-3">
+                                        {data.ordersByStatus.map((item) => {
+                                            const config = getOrderStatus(item.status);
+                                            return (
+                                                <div key={item.status} className="flex items-center gap-3">
+                                                    <span className="text-sm w-24 shrink-0">{config.label}</span>
+                                                    <span className="text-xs text-muted-foreground w-8 text-right tabular-nums">{item.count}</span>
+                                                    <div className="flex-1 h-2 rounded-full bg-muted overflow-hidden">
+                                                        <div
+                                                            className={cn("h-full rounded-full", config.color.replace("text-", "bg-"))}
+                                                            style={{ width: `${item.percentage}%` }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        ) : (
                         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
                             {/* Top Products */}
                             <div className="rounded-lg border p-4 space-y-3">
@@ -271,9 +278,9 @@ export function AnalyticsDashboardView({
                                 )}
                             </div>
                         </div>
+                        )}
                     </>
                 )}
             </div>
-        </TooltipProvider>
     );
 }

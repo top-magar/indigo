@@ -202,7 +202,7 @@ export function CommandPaletteProvider({
         icon: Store,
         keywords: ["design", "theme", "customize", "editor"],
         group: "navigation",
-        onSelect: () => router.push("/storefront"),
+        onSelect: () => router.push("/editor"),
       },
       {
         id: "nav-settings",

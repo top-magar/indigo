@@ -7,7 +7,7 @@ import Link from "next/link";
 
 const actions = [
   { label: "Add product", desc: "List your first item", href: "/dashboard/products/new", icon: Package, color: "bg-info/10 text-info" },
-  { label: "Customize store", desc: "Make it yours", href: "/storefront", icon: Palette, color: "bg-destructive/10 text-destructive" },
+  { label: "Customize store", desc: "Make it yours", href: "/editor", icon: Palette, color: "bg-destructive/10 text-destructive" },
   { label: "Set up payments", desc: "Start accepting money", href: "/dashboard/settings/payments", icon: CreditCard, color: "bg-success/10 text-success" },
   { label: "Add domain", desc: "Go live with your brand", href: "/dashboard/settings/domains", icon: Globe, color: "bg-warning/10 text-warning" },
 ];

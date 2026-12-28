@@ -61,7 +61,7 @@ export async function updateOrderStatus(formData: FormData) {
         }
 
         revalidatePath(`/dashboard/orders`);
-        revalidateTag("dashboard", "seconds");
+        revalidateTag(`dashboard:${tenantId}`, "seconds");
         revalidatePath(`/dashboard/orders/${orderId}`);
         return { success: true };
     } catch (error) {
@@ -87,7 +87,7 @@ export async function cancelOrder(formData: FormData) {
         });
 
         revalidatePath(`/dashboard/orders`);
-        revalidateTag("dashboard", "seconds");
+        revalidateTag(`dashboard:${tenantId}`, "seconds");
         revalidatePath(`/dashboard/orders/${orderId}`);
     } catch (error) {
         return { success: false, error: error instanceof Error ? error.message : "Failed to cancel order" };

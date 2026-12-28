@@ -222,7 +222,7 @@ export class AnalyticsRepository {
         return withTenant(tenantId, async (tx) => {
             const result = await tx
                 .select({
-                    date: sql<string>`DATE(${orders.createdAt})`,
+                    date: sql<string>`to_char((${orders.createdAt}::timestamptz AT TIME ZONE 'Asia/Kathmandu'), 'YYYY-MM-DD')`,
                     revenue: sum(orders.total),
                     orders: count(orders.id),
                 })
@@ -235,8 +235,8 @@ export class AnalyticsRepository {
                         eq(orders.paymentStatus, "paid")
                     )
                 )
-                .groupBy(sql`DATE(${orders.createdAt})`)
-                .orderBy(sql`DATE(${orders.createdAt})`);
+                .groupBy(sql`to_char((${orders.createdAt}::timestamptz AT TIME ZONE 'Asia/Kathmandu'), 'YYYY-MM-DD')`)
+                .orderBy(sql`to_char((${orders.createdAt}::timestamptz AT TIME ZONE 'Asia/Kathmandu'), 'YYYY-MM-DD')`);
 
             return result.map((row) => ({
                 date: String(row.date),

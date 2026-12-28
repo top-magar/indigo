@@ -19,119 +19,76 @@ export interface LowStockProduct {
 interface LowStockProductsProps {
   products: LowStockProduct[];
   currency: string;
+  count?: number;
 }
 
-function EmptyState() {
+export function LowStockProducts({ products, currency, count }: LowStockProductsProps) {
+  const lowStockCount = count ?? products.length;
   return (
-    <div className="flex flex-col items-center justify-center py-8 text-center">
-      <div className="size-9 rounded-lg bg-success/10 flex items-center justify-center mb-3">
-        <Package className="size-6 text-success" />
-      </div>
-      <p className="text-sm text-foreground font-medium">All stocked up!</p>
-      <p className="text-xs text-muted-foreground mt-1">
-        No products are running low on inventory
-      </p>
-    </div>
-  );
-}
-
-export function LowStockProducts({ products, currency }: LowStockProductsProps) {
-  if (products.length === 0) {
-    return null; // Don't show the card at all if no low stock products
-  }
-
-  return (
-    <Card className="border-warning/30 bg-warning/5">
-      <CardHeader className="py-3">
+    <Card className="rounded-xl border border-border bg-card py-0 ring-0">
+      <CardHeader className="px-4 py-4">
         <div className="flex items-center gap-2">
           <AlertTriangle className="size-4 text-warning" />
-          <CardTitle className="text-sm font-semibold tracking-tight text-warning">
-            Low Stock Alert
-          </CardTitle>
-          <Badge
-            variant="secondary"
-            className="ml-auto bg-warning/10 text-warning border-0 text-xs"
-          >
-            {products.length} {products.length === 1 ? "item" : "items"}
-          </Badge>
+          <CardTitle className="text-sm font-medium">Low stock</CardTitle>
+          {lowStockCount > 0 && (
+            <Badge variant="secondary" className="ml-auto rounded-full text-xs">
+              {lowStockCount} {lowStockCount === 1 ? "item" : "items"}
+            </Badge>
+          )}
         </div>
       </CardHeader>
-      <CardContent className="pt-0">
-        <div className="space-y-3">
-          {products.slice(0, 5).map((product) => (
-            <Link
-              key={product.id}
-              href={`/dashboard/products/${product.id}`}
-              className="flex items-center gap-3 p-2.5 rounded-lg hover:bg-muted/50 transition-colors group"
-            >
-              {/* Product Image */}
-              <div className="size-9 rounded-lg bg-muted overflow-hidden shrink-0 border">
-                {product.images && product.images.length > 0 ? (
-                  <Image
-                    src={product.images[0]}
-                    alt={product.name}
-                    width={48}
-                    height={48}
-                    className="object-cover w-full h-full"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Package className="size-5 text-muted-foreground" />
-                  </div>
-                )}
-              </div>
-
-              {/* Product Info */}
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-foreground truncate group-hover:text-brand/80 transition-colors">
-                  {product.name}
-                </p>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <p className="text-xs text-muted-foreground">
+      <CardContent className="px-4 pb-4 pt-0">
+        {lowStockCount === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <div className="size-9 rounded-lg bg-success/10 flex items-center justify-center mb-3">
+              <Package className="size-5 text-success" />
+            </div>
+            <p className="text-sm font-medium">Inventory looks healthy</p>
+            <p className="text-xs text-muted-foreground mt-1">
+              Products at 10 units or fewer will show up here
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {products.slice(0, 5).map((product) => (
+              <Link
+                key={product.id}
+                href={`/dashboard/products/${product.id}`}
+                className="flex items-center gap-3 rounded-lg p-2 hover:bg-muted/50 transition-colors"
+              >
+                <div className="size-9 rounded-lg bg-muted overflow-hidden shrink-0 border border-border">
+                  {product.images && product.images.length > 0 ? (
+                    <Image
+                      src={product.images[0]}
+                      alt={product.name}
+                      width={48}
+                      height={48}
+                      className="object-cover size-full"
+                    />
+                  ) : (
+                    <div className="size-full flex items-center justify-center">
+                      <Package className="size-4 text-muted-foreground" />
+                    </div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">{product.name}</p>
+                  <p className="text-xs text-muted-foreground tabular-nums">
                     {formatCurrency(product.price, currency)}
                   </p>
-                  <span className="text-xs text-muted-foreground">•</span>
-                  <Badge
-                    variant="secondary"
-                    className="bg-warning/10 text-warning border-0 text-[10px] px-1.5 py-0"
-                  >
-                    {product.quantity} left
-                  </Badge>
                 </div>
-              </div>
-
-              {/* Arrow Icon */}
-              <ArrowRight className="size-4 text-muted-foreground group-hover:text-brand/80 transition-colors shrink-0" />
-            </Link>
-          ))}
-        </div>
-
-        {products.length > 5 && (
-          <Button
-            variant="outline"
-           
-            className="w-full mt-3 border-warning/30 hover:bg-muted/50"
-            asChild
-          >
-            <Link href="/dashboard/products?filter=low-stock">
-              View all {products.length} low stock items
-              <ArrowRight className="size-4 ml-2" />
-            </Link>
-          </Button>
-        )}
-
-        {products.length <= 5 && (
-          <Button
-            variant="outline"
-           
-            className="w-full mt-3 border-warning/30 hover:bg-muted/50"
-            asChild
-          >
-            <Link href="/dashboard/products?filter=low-stock">
-              Manage Inventory
-              <ArrowRight className="size-4 ml-2" />
-            </Link>
-          </Button>
+                <Badge variant="outline" className="rounded-full text-[10px] tabular-nums">
+                  {product.quantity} left
+                </Badge>
+              </Link>
+            ))}
+            <Button variant="outline" className="w-full mt-2 rounded-lg" asChild>
+              <Link href="/dashboard/inventory">
+                Manage inventory
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+          </div>
         )}
       </CardContent>
     </Card>

@@ -20,7 +20,7 @@ export async function updateUserProfile(formData: FormData): Promise<{ success?:
 
     if (error) return { success: false, error: error.message };
     revalidatePath("/dashboard/settings/account");
-    revalidateTag("dashboard", "seconds");
+    revalidateTag(`dashboard:${user.tenantId}`, "seconds");
     return { success: true };
   } catch (err) {
     log.error("Update profile error:", err);
