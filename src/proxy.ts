@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-const PUBLIC_ROUTES = ["/", "/pricing", "/features", "/login", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/invite", "/suspended", "/coming-soon", "/api/health", "/api/revalidate", "/api/inngest"];
+const PUBLIC_ROUTES = ["/", "/pricing", "/features", "/login", "/signup", "/forgot-password", "/reset-password", "/auth/callback", "/auth/signup", "/auth/verify", "/invite", "/suspended", "/coming-soon", "/offline", "/api/health", "/api/revalidate", "/api/inngest", "/api/sitemap"];
 const STORE_PREFIX = "/store/";
 const API_STORE_PREFIX = "/api/store/";
 
@@ -91,8 +91,11 @@ export async function proxy(request: NextRequest) {
   // Always call getUser to refresh session cookies
   const { data: { user } } = await supabase.auth.getUser();
 
-  // Redirect unauthenticated users away from dashboard/editor
+  // Return 401 JSON for unauthenticated protected API routes; redirect page routes to /login
   if (!isPublic && !user) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);
