@@ -64,11 +64,30 @@ export function toIsoTimestamp(value: TimestampValue): string {
   return ""
 }
 
+export function extractOrderPaymentMethod(metadata: unknown): string | undefined {
+  if (!metadata || typeof metadata !== "object") return undefined
+  const value = (metadata as Record<string, unknown>).paymentMethod
+  return typeof value === "string" && value.trim().length > 0 ? value.trim().toLowerCase() : undefined
+}
+
+export function canMarkOrderPaid(order: {
+  status: string
+  paymentStatus?: string | null
+}): boolean {
+  const status = order.status.toLowerCase()
+  const paymentStatus = (order.paymentStatus ?? "pending").toLowerCase()
+  if (paymentStatus === "paid") return false
+  if (status === "cancelled" || status === "refunded") return false
+  return true
+}
+
 export function mapDashboardRecentOrder(order: {
   id: string
   orderNumber: string
   total: string | number
   status: string
+  paymentStatus?: string | null
+  metadata?: unknown
   customerName: string | null
   customerEmail: string | null
   createdAt: TimestampValue
@@ -80,6 +99,8 @@ export function mapDashboardRecentOrder(order: {
     customerEmail: order.customerEmail ?? undefined,
     total: Number(order.total),
     status: order.status,
+    paymentStatus: order.paymentStatus ?? "pending",
+    paymentMethod: extractOrderPaymentMethod(order.metadata),
     createdAt: toIsoTimestamp(order.createdAt),
   }
 }

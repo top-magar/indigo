@@ -174,3 +174,126 @@ export async function updateOrderTags(orderId: string, tags: string[]) {
     return { success: true };
 }
 
+const markOrderPaidSchema = z.object({
+    orderId: z.string().min(1, "Order ID is required"),
+});
+
+/**
+ * Mark a pending order (e.g., Cash on Delivery) as paid.
+ * Updates orders.paymentStatus = "paid", records paidAt in metadata,
+ * marks any pending cod_collections row as collected with collectedAt,
+ * logs a completed order_transactions record, and invalidates the
+ * PR #14 NPT paid-revenue dashboard cache.
+ */
+export async function markOrderAsPaid(orderId: string): Promise<{
+    success: boolean;
+    error?: string;
+    orderId?: string;
+    paymentStatus?: "paid";
+    paidAt?: string;
+}> {
+    const parsed = markOrderPaidSchema.safeParse({ orderId });
+    if (!parsed.success) {
+        return { success: false, error: "Order ID is required" };
+    }
+
+    const { tenantId, userId } = await getAuthenticatedTenant();
+    const { db } = await import("@/infrastructure/db");
+    const { orders, orderTransactions } = await import("@/db/schema/orders");
+    const { codCollections } = await import("@/db/schema/cod");
+    const { eq, and } = await import("drizzle-orm");
+
+    const paidAt = new Date();
+    const paidAtIso = paidAt.toISOString();
+
+    try {
+        const result = await db.transaction(async (tx) => {
+            const [existing] = await tx
+                .select({
+                    id: orders.id,
+                    status: orders.status,
+                    paymentStatus: orders.paymentStatus,
+                    total: orders.total,
+                    currency: orders.currency,
+                    metadata: orders.metadata,
+                })
+                .from(orders)
+                .where(and(eq(orders.id, orderId), eq(orders.tenantId, tenantId)))
+                .limit(1);
+
+            if (!existing) {
+                return { error: "Order not found" as const };
+            }
+            if (existing.paymentStatus === "paid") {
+                return { error: "Order is already paid" as const };
+            }
+            if (existing.status === "cancelled" || existing.status === "refunded") {
+                return { error: "Cannot mark a cancelled or refunded order as paid" as const };
+            }
+
+            const prevMeta = (existing.metadata && typeof existing.metadata === "object"
+                ? existing.metadata
+                : {}) as Record<string, unknown>;
+            const paymentMethod = typeof prevMeta.paymentMethod === "string" && prevMeta.paymentMethod
+                ? prevMeta.paymentMethod
+                : "cod";
+
+            await tx
+                .update(orders)
+                .set({
+                    paymentStatus: "paid",
+                    updatedAt: paidAt,
+                    metadata: {
+                        ...prevMeta,
+                        paymentMethod,
+                        paidAt: paidAtIso,
+                        markedPaidBy: userId,
+                    },
+                })
+                .where(and(eq(orders.id, orderId), eq(orders.tenantId, tenantId)));
+
+            await tx
+                .update(codCollections)
+                .set({
+                    status: "collected",
+                    collectedAmount: String(existing.total),
+                    collectedAt: paidAt,
+                    updatedAt: paidAt,
+                })
+                .where(and(eq(codCollections.orderId, orderId), eq(codCollections.tenantId, tenantId)));
+
+            await tx.insert(orderTransactions).values({
+                tenantId,
+                orderId,
+                type: "charge",
+                status: "success",
+                amount: String(existing.total),
+                currency: existing.currency || "NPR",
+                paymentMethod,
+                paymentGateway: paymentMethod,
+                metadata: { paidAt: paidAtIso, markedPaidBy: userId },
+            });
+
+            return { ok: true as const };
+        });
+
+        if ("error" in result) {
+            return { success: false, error: result.error };
+        }
+
+        revalidateTag(`dashboard:${tenantId}`, "seconds");
+        revalidatePath("/dashboard");
+        revalidatePath("/dashboard/orders");
+        revalidatePath(`/dashboard/orders/${orderId}`);
+
+        return {
+            success: true,
+            orderId,
+            paymentStatus: "paid",
+            paidAt: paidAtIso,
+        };
+    } catch (error) {
+        log.error("Failed to mark order as paid:", error);
+        return { success: false, error: "Failed to mark order as paid" };
+    }
+}

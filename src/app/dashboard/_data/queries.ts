@@ -39,7 +39,7 @@ export interface DashboardData {
   previousAvgOrderValue: number
   todayRevenue: number
   todayOrders: number
-  recentOrders: Array<{ id: string; orderNumber: string; total: string; status: string; customerName: string | null; customerEmail: string | null; createdAt: TimestampValue }>
+  recentOrders: Array<{ id: string; orderNumber: string; total: string; status: string; paymentStatus: string | null; metadata: unknown; customerName: string | null; customerEmail: string | null; createdAt: TimestampValue }>
   totalCustomers: number
   newCustomers: number
   previousCustomers: number
@@ -117,8 +117,8 @@ async function loadDashboardData(
 
         tx.select({
           id: orders.id, orderNumber: orders.orderNumber, total: orders.total,
-          status: orders.status, customerName: orders.customerName,
-          customerEmail: orders.customerEmail, createdAt: orders.createdAt,
+          status: orders.status, paymentStatus: orders.paymentStatus, metadata: orders.metadata,
+          customerName: orders.customerName, customerEmail: orders.customerEmail, createdAt: orders.createdAt,
         }).from(orders).where(tenantOrders).orderBy(desc(orders.createdAt)).limit(8),
 
         tx.select({ value: count() }).from(customers).where(tenantCustomers),
